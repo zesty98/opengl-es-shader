@@ -9,6 +9,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        mavenLocal()    // com.gomdev:gles — gles-simple-library 에서 ./gradlew build 로 배포
         google()
         mavenCentral()
     }

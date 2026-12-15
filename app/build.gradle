@@ -5,7 +5,6 @@ plugins {
 android {
     namespace 'com.gomdev.shader'
     compileSdk 35
-    ndkVersion '28.2.13676358'
 
     defaultConfig {
         applicationId "com.gomdev.shader"
@@ -16,14 +15,6 @@ android {
 
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
-        }
-    }
-
-    // 네이티브 라이브러리(libgomdev.so)는 src/main/jni 를 ndk-build 로 빌드한다.
-    // src/main/libs 의 미리 빌드된 32비트 .so 는 64비트 전용 기기에서 로드되지 않아 쓰지 않는다.
-    externalNativeBuild {
-        ndkBuild {
-            path 'src/main/jni/Android.mk'
         }
     }
 
@@ -41,6 +32,8 @@ android {
 }
 
 dependencies {
+    // gles 라이브러리와 네이티브 라이브러리(libgomdev.so)
+    implementation 'com.gomdev:gles:1.02'
     implementation 'androidx.fragment:fragment:1.8.5'
     implementation 'androidx.viewpager:viewpager:1.0.0'
     implementation 'androidx.annotation:annotation:1.9.1'
