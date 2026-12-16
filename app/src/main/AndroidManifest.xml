@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.gomdev.shader">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     
     <supports-screens 
         android:smallScreens="true"
@@ -27,8 +26,13 @@
         <meta-data
             android:name="com.google.android.gms.version"
             android:value="@integer/google_play_services_version" />
+        <!-- play-services-ads 17+ 는 앱 ID 가 없으면 시작 시 종료된다. 광고는 꺼져 있어(ShaderConfig.ENABLE_AD) Google 공식 테스트 앱 ID 를 둔다. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
 		<activity
             android:name="com.gomdev.shader.MainActivity"
+            android:exported="true"
             android:configChanges="orientation|screenSize"
             android:screenOrientation="portrait"
             android:label="@string/app_name"
