@@ -1,4 +1,8 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
     id 'com.android.application' version '9.1.0' apply false
+    // AGP 9.1.0 의 내장 Kotlin 은 기본으로 KGP 2.2.10 을 쓰는데, 2.2 컴파일러는 2.3 메타데이터까지만 읽는다.
+    // play-services-ads 25.x 에는 Kotlin 2.4 로 컴파일된 모듈이 있어 2.3 이상이 필요하다.
+    // 적용하지 않고 버전만 정한다. 앱 모듈은 AGP 내장 Kotlin 으로 컴파일한다.
+    id 'org.jetbrains.kotlin.android' version '2.3.21' apply false
 }

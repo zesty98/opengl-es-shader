@@ -6,9 +6,6 @@ android {
     namespace = 'com.gomdev.shader'
     compileSdk = 36
 
-    // Java 전용이다. 꺼 두지 않으면 AGP 9 가 Kotlin 컴파일 태스크와 kotlin-stdlib 의존성을 붙인다.
-    enableKotlin = false
-
     defaultConfig {
         applicationId = "com.gomdev.shader"
         // play-services-ads 25.x 가 minSdk 24 를 요구한다.
