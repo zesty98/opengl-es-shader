@@ -1,10 +1,11 @@
 package com.gomdev.shader;
 
-import android.app.Fragment;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import androidx.fragment.app.Fragment;
 
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
@@ -29,11 +30,11 @@ public class AdFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(Bundle bundle) {
-        super.onActivityCreated(bundle);
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         if (ShaderConfig.ENABLE_AD) {
-            AdView mAdView = (AdView) getView().findViewById(R.id.adView);
+            AdView mAdView = (AdView) view.findViewById(R.id.adView);
             AdRequest adRequest = new AdRequest.Builder()
                     .build();
             mAdView.loadAd(adRequest);

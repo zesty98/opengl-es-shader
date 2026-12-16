@@ -1,8 +1,5 @@
 package com.gomdev.shader.multiTexture;
 
-import android.content.Context;
-import android.util.TypedValue;
-
 import com.gomdev.gles.GLESShader;
 import com.gomdev.gles.GLESVertexInfo;
 
@@ -13,29 +10,6 @@ public class MultiTextureUtils {
     private static final String CLASS = "MultiTextureUtils";
     private static final String TAG = MultiTextureConfig.TAG + "_" + CLASS;
     private static final boolean DEBUG = MultiTextureConfig.DEBUG;
-
-    static int getActionBarHeight(Context context) {
-        TypedValue tv = new TypedValue();
-        if (context.getTheme().resolveAttribute(
-                android.R.attr.actionBarSize, tv, true)) {
-            int actionBarHeight = TypedValue.complexToDimensionPixelSize(
-                    tv.data, context.getResources().getDisplayMetrics());
-
-            return actionBarHeight;
-        }
-
-        return 0;
-    }
-
-    static int getStatusBarHeight(Context context) {
-        int result = 0;
-        int resourceId = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
-        if (resourceId > 0) {
-            result = context.getResources().getDimensionPixelSize(resourceId);
-        }
-
-        return result;
-    }
 
     public static GLESVertexInfo createObject(GLESShader shader,
                                               float x, float y,

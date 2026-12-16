@@ -3,15 +3,19 @@ plugins {
 }
 
 android {
-    namespace 'com.gomdev.shader'
-    compileSdk 35
+    namespace = 'com.gomdev.shader'
+    compileSdk = 36
+
+    // Java 전용이다. 꺼 두지 않으면 AGP 9 가 Kotlin 컴파일 태스크와 kotlin-stdlib 의존성을 붙인다.
+    enableKotlin = false
 
     defaultConfig {
-        applicationId "com.gomdev.shader"
-        minSdk 21
-        targetSdk 34
-        versionCode 120
-        versionName "1.20"
+        applicationId = "com.gomdev.shader"
+        // play-services-ads 25.x 가 minSdk 24 를 요구한다.
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 120
+        versionName = "1.20"
 
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
@@ -19,13 +23,13 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
         }
     }
@@ -34,8 +38,10 @@ android {
 dependencies {
     // gles 라이브러리와 네이티브 라이브러리(libgomdev.so)
     implementation 'com.gomdev:gles:1.02'
-    implementation 'androidx.fragment:fragment:1.8.5'
-    implementation 'androidx.viewpager:viewpager:1.0.0'
-    implementation 'androidx.annotation:annotation:1.9.1'
-    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    // 1.19 부터 compileSdk 37 이 필요한데 AGP 9.1.0 은 36.1 까지만 지원한다.
+    implementation 'androidx.core:core:1.18.0'
+    implementation 'androidx.fragment:fragment:1.9.1'
+    implementation 'androidx.viewpager2:viewpager2:1.1.0'
+    implementation 'androidx.annotation:annotation:1.11.0'
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
 }

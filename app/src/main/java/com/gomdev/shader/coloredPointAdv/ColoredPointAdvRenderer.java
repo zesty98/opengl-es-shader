@@ -1,6 +1,5 @@
 package com.gomdev.shader.coloredPointAdv;
 
-import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -22,7 +21,6 @@ import com.gomdev.gles.GLESSceneManager;
 import com.gomdev.gles.GLESShader;
 import com.gomdev.gles.GLESShaderConstant;
 import com.gomdev.gles.GLESTexture;
-import com.gomdev.gles.GLESUtils;
 import com.gomdev.gles.GLESVertexInfo;
 import com.gomdev.gles.GLESVertexInfo.PrimitiveMode;
 import com.gomdev.gles.GLESVertexInfo.RenderType;
@@ -63,7 +61,6 @@ public class ColoredPointAdvRenderer extends SampleRenderer {
     private float mDownXInSpace = 0f;
     private float mDownYInSpace = 0f;
 
-    private int mSurfaceTop = 0;
 
     private float mScreenRatio = 0f;
 
@@ -206,10 +203,6 @@ public class ColoredPointAdvRenderer extends SampleRenderer {
         int location = GLES20.glGetUniformLocation(mShader.getProgram(),
                 "uPointSize");
         GLES20.glUniform1f(location, mPointSize);
-
-        int titleBarHeight = GLESUtils.getTitleBarHeight((Activity) mContext);
-        int statusBarHeight = GLESUtils.getStatusBarHeight((Activity) mContext);
-        mSurfaceTop = titleBarHeight + statusBarHeight;
     }
 
     private GLESCamera setupCamera(int width, int height) {
@@ -343,8 +336,12 @@ public class ColoredPointAdvRenderer extends SampleRenderer {
 
         mIsTouchDown = true;
 
+        int[] surfaceLocation = getSurfaceLocationInWindow();
+        x -= surfaceLocation[0];
+        y -= surfaceLocation[1];
+
         mDownXInSpace = (x - mWidth * 0.5f) * mScreenRatio * 2f / mWidth;
-        mDownYInSpace = (mHeight * 0.5f - (y - mSurfaceTop)) * 2f / mHeight;
+        mDownYInSpace = (mHeight * 0.5f - y) * 2f / mHeight;
 
         mPrevTick = System.currentTimeMillis();
         mIsDownAnimation = true;

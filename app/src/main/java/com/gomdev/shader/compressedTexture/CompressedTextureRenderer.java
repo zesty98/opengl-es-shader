@@ -6,7 +6,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.opengl.GLES20;
-import androidx.core.view.GestureDetectorCompat;
 import android.text.InputType;
 import android.util.Log;
 import android.view.GestureDetector;
@@ -119,7 +118,7 @@ public class CompressedTextureRenderer extends SampleRenderer {
     private GLESTexture mBGTexture = null;
     private GLESTexture mOriginalTexture = null;
 
-    private GestureDetectorCompat mGestureDetector = null;
+    private GestureDetector mGestureDetector = null;
 
     private Version mVersion;
 
@@ -146,7 +145,7 @@ public class CompressedTextureRenderer extends SampleRenderer {
 
         createScene();
 
-        mGestureDetector = new GestureDetectorCompat(context, mGestureListener);
+        mGestureDetector = new GestureDetector(context, mGestureListener);
     }
 
     private void setupTextureInfos() {

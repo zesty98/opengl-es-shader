@@ -19,9 +19,7 @@ package com.gomdev.shader;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
-import android.os.Build;
-import androidx.viewpager.widget.PagerAdapter;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.widget.ViewPager2;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -31,13 +29,13 @@ import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 
 /**
- * To be used with ViewPager to provide a tab indicator component which give
+ * To be used with ViewPager2 to provide a tab indicator component which give
  * constant feedback as to the user's scroll progress.
  * <p/>
  * To use the component, simply add it to your view hierarchy. Then in your
- * {@link android.app.Activity} or {@link android.support.v4.app.Fragment} call
- * {@link #setViewPager(ViewPager)} providing it the ViewPager this layout is
- * being used for.
+ * {@link android.app.Activity} or {@link androidx.fragment.app.Fragment} call
+ * {@link #setViewPager(ViewPager2, TabTitleProvider)} providing it the
+ * ViewPager2 this layout is being used for.
  * <p/>
  * The colors can be customized in two ways. The first and simplest is to
  * provide an array of colors via {@link #setSelectedIndicatorColors(int...)}
@@ -76,6 +74,15 @@ public class SlidingTabLayout extends HorizontalScrollView {
 
     }
 
+    /**
+     * Provides the tab titles. ViewPager2 adapters have no page titles.
+     */
+    public interface TabTitleProvider {
+
+        CharSequence getPageTitle(int position);
+
+    }
+
     private static final int TITLE_OFFSET_DIPS = 24;
     private static final int TAB_VIEW_PADDING_DIPS = 16;
     private static final int TAB_VIEW_TEXT_SIZE_SP = 12;
@@ -85,8 +92,10 @@ public class SlidingTabLayout extends HorizontalScrollView {
     private int mTabViewLayoutId;
     private int mTabViewTextViewId;
 
-    private ViewPager mViewPager;
-    private ViewPager.OnPageChangeListener mViewPagerPageChangeListener;
+    private ViewPager2 mViewPager;
+    private final ViewPager2.OnPageChangeCallback mInternalPageChangeCallback =
+            new InternalViewPagerListener();
+    private ViewPager2.OnPageChangeCallback mViewPagerPageChangeCallback;
 
     private final SlidingTabStrip mTabStrip;
 
@@ -145,15 +154,13 @@ public class SlidingTabLayout extends HorizontalScrollView {
     }
 
     /**
-     * Set the {@link ViewPager.OnPageChangeListener}. When using
-     * {@link SlidingTabLayout} you are required to set any
-     * {@link ViewPager.OnPageChangeListener} through this method. This is so
-     * that the layout can update it's scroll position correctly.
+     * Set the {@link ViewPager2.OnPageChangeCallback} that receives the page
+     * change events after this layout has updated its tab strip.
      *
-     * @see ViewPager#setOnPageChangeListener(ViewPager.OnPageChangeListener)
+     * @see ViewPager2#registerOnPageChangeCallback(ViewPager2.OnPageChangeCallback)
      */
-    public void setOnPageChangeListener(ViewPager.OnPageChangeListener listener) {
-        mViewPagerPageChangeListener = listener;
+    public void setOnPageChangeCallback(ViewPager2.OnPageChangeCallback callback) {
+        mViewPagerPageChangeCallback = callback;
     }
 
     /**
@@ -172,13 +179,17 @@ public class SlidingTabLayout extends HorizontalScrollView {
      * pager content (number of tabs and tab titles) does not change after this
      * call has been made.
      */
-    public void setViewPager(ViewPager viewPager) {
+    public void setViewPager(ViewPager2 viewPager, TabTitleProvider titleProvider) {
         mTabStrip.removeAllViews();
+
+        if (mViewPager != null) {
+            mViewPager.unregisterOnPageChangeCallback(mInternalPageChangeCallback);
+        }
 
         mViewPager = viewPager;
         if (viewPager != null) {
-            viewPager.setOnPageChangeListener(new InternalViewPagerListener());
-            populateTabStrip();
+            viewPager.registerOnPageChangeCallback(mInternalPageChangeCallback);
+            populateTabStrip(titleProvider);
         }
     }
 
@@ -192,40 +203,33 @@ public class SlidingTabLayout extends HorizontalScrollView {
         textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, TAB_VIEW_TEXT_SIZE_SP);
         textView.setTypeface(Typeface.DEFAULT_BOLD);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB) {
-            // If we're running on Honeycomb or newer, then we can use the
-            // Theme's
-            // selectableItemBackground to ensure that the View has a pressed
-            // state
-            TypedValue outValue = new TypedValue();
-            getContext().getTheme().resolveAttribute(
-                    android.R.attr.selectableItemBackground,
-                    outValue, true);
-            textView.setBackgroundResource(outValue.resourceId);
-        }
+        // Use the Theme's selectableItemBackground to ensure that the View has
+        // a pressed state
+        TypedValue outValue = new TypedValue();
+        getContext().getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackground,
+                outValue, true);
+        textView.setBackgroundResource(outValue.resourceId);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
-            // If we're running on ICS or newer, enable all-caps to match the
-            // Action Bar tab style
-            textView.setAllCaps(true);
-        }
+        // Enable all-caps to match the Action Bar tab style
+        textView.setAllCaps(true);
 
         int padding = (int) (TAB_VIEW_PADDING_DIPS * getResources()
                 .getDisplayMetrics().density);
         textView.setPadding(padding, padding, padding, padding);
 
-        ColorStateList colorStateList = mContext.getResources()
+        ColorStateList colorStateList = mContext
                 .getColorStateList(R.color.text_color);
         textView.setTextColor(colorStateList);
 
         return textView;
     }
 
-    private void populateTabStrip() {
-        final PagerAdapter adapter = mViewPager.getAdapter();
+    private void populateTabStrip(TabTitleProvider titleProvider) {
+        final int itemCount = mViewPager.getAdapter().getItemCount();
         final View.OnClickListener tabClickListener = new TabClickListener();
 
-        for (int i = 0; i < adapter.getCount(); i++) {
+        for (int i = 0; i < itemCount; i++) {
             View tabView = null;
             TextView tabTitleView = null;
 
@@ -247,7 +251,7 @@ public class SlidingTabLayout extends HorizontalScrollView {
                 tabTitleView = (TextView) tabView;
             }
 
-            tabTitleView.setText(adapter.getPageTitle(i));
+            tabTitleView.setText(titleProvider.getPageTitle(i));
             tabView.setOnClickListener(tabClickListener);
 
             mTabStrip.addView(tabView);
@@ -287,8 +291,8 @@ public class SlidingTabLayout extends HorizontalScrollView {
         }
     }
 
-    private class InternalViewPagerListener implements
-            ViewPager.OnPageChangeListener {
+    private class InternalViewPagerListener extends
+            ViewPager2.OnPageChangeCallback {
         private int mScrollState;
 
         @Override
@@ -308,8 +312,8 @@ public class SlidingTabLayout extends HorizontalScrollView {
                     : 0;
             scrollToTab(position, extraOffset);
 
-            if (mViewPagerPageChangeListener != null) {
-                mViewPagerPageChangeListener.onPageScrolled(position,
+            if (mViewPagerPageChangeCallback != null) {
+                mViewPagerPageChangeCallback.onPageScrolled(position,
                         positionOffset,
                         positionOffsetPixels);
             }
@@ -319,20 +323,20 @@ public class SlidingTabLayout extends HorizontalScrollView {
         public void onPageScrollStateChanged(int state) {
             mScrollState = state;
 
-            if (mViewPagerPageChangeListener != null) {
-                mViewPagerPageChangeListener.onPageScrollStateChanged(state);
+            if (mViewPagerPageChangeCallback != null) {
+                mViewPagerPageChangeCallback.onPageScrollStateChanged(state);
             }
         }
 
         @Override
         public void onPageSelected(int position) {
-            if (mScrollState == ViewPager.SCROLL_STATE_IDLE) {
+            if (mScrollState == ViewPager2.SCROLL_STATE_IDLE) {
                 mTabStrip.onViewPagerPageChanged(position, 0f);
                 scrollToTab(position, 0);
             }
 
-            if (mViewPagerPageChangeListener != null) {
-                mViewPagerPageChangeListener.onPageSelected(position);
+            if (mViewPagerPageChangeCallback != null) {
+                mViewPagerPageChangeCallback.onPageSelected(position);
             }
 
             int tabStripChildCount = mTabStrip.getChildCount();

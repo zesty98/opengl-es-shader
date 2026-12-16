@@ -1,6 +1,5 @@
 package com.gomdev.shader.texturedPointAdv;
 
-import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -69,7 +68,6 @@ public class TexturedPointAdvRenderer extends SampleRenderer implements
     private float mDownXInSpace = 0f;
     private float mDownYInSpace = 0f;
 
-    private int mSurfaceTop = 0;
 
     private float mScreenRatio = 0f;
 
@@ -238,10 +236,6 @@ public class TexturedPointAdvRenderer extends SampleRenderer implements
         float texCoordFactorX = mPointSizeInSpace / (mScreenRatio * 2f);
         float texCoordFactorY = mPointSizeInSpace / 2f;
         GLES20.glUniform2f(location, texCoordFactorX, texCoordFactorY);
-
-        int titleBarHeight = GLESUtils.getTitleBarHeight((Activity) mContext);
-        int statusBarHeight = GLESUtils.getStatusBarHeight((Activity) mContext);
-        mSurfaceTop = titleBarHeight + statusBarHeight;
     }
 
     private GLESCamera setupCamera(int width, int height) {
@@ -387,8 +381,12 @@ public class TexturedPointAdvRenderer extends SampleRenderer implements
 
         mIsTouchDown = true;
 
+        int[] surfaceLocation = getSurfaceLocationInWindow();
+        x -= surfaceLocation[0];
+        y -= surfaceLocation[1];
+
         mDownXInSpace = (x - mWidth * 0.5f) * mScreenRatio * 2f / mWidth;
-        mDownYInSpace = (mHeight * 0.5f - (y - mSurfaceTop)) * 2f / mHeight;
+        mDownYInSpace = (mHeight * 0.5f - y) * 2f / mHeight;
 
         mPrevTick = System.currentTimeMillis();
         mIsDownAnimation = true;

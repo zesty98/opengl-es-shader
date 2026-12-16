@@ -1,8 +1,16 @@
 package com.gomdev.shader;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+
+import androidx.core.graphics.Insets;
+import androidx.core.os.BundleCompat;
+import androidx.core.view.OnApplyWindowInsetsListener;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.gomdev.gles.GLESFileUtils;
 import com.gomdev.gles.GLESShader;
@@ -24,6 +32,28 @@ public class ShaderUtils {
     static final boolean DEBUG = ShaderConfig.DEBUG;
 
     private static final String CPU_FILE = "/proc/cpuinfo";
+
+    /**
+     * targetSdk 35 이상이면 Android 15 부터 창이 화면 전체(edge-to-edge)에 그려져 콘텐츠가 액션바와
+     * 시스템 바 뒤에 깔린다. 콘텐츠 영역에 inset 만큼 padding 을 줘 예전처럼 그 안쪽에 배치한다.
+     * 액션바가 있는 창은 위쪽 inset 에 액션바 높이가 포함돼 온다. 키보드가 올라오면 그 높이만큼 아래를 줄인다.
+     */
+    public static void applyWindowInsetsPadding(Activity activity) {
+        View content = activity.findViewById(android.R.id.content);
+        ViewCompat.setOnApplyWindowInsetsListener(content,
+                new OnApplyWindowInsetsListener() {
+                    @Override
+                    public WindowInsetsCompat onApplyWindowInsets(View v,
+                                                                  WindowInsetsCompat insets) {
+                        Insets bars = insets.getInsets(
+                                WindowInsetsCompat.Type.systemBars()
+                                        | WindowInsetsCompat.Type.displayCutout()
+                                        | WindowInsetsCompat.Type.ime());
+                        v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                        return WindowInsetsCompat.CONSUMED;
+                    }
+                });
+    }
 
     public static String getSavedFilePath(Context context, String prefix,
                                           String shaderTitle) {
@@ -105,8 +135,8 @@ public class ShaderUtils {
         ArrayList<ShaderInfo> prefShaderInfoList = context.getShaderInfoList();
         ArrayList<ShaderInfo> shaderInfoList = new ArrayList<ShaderInfo>();
 
-        ArrayList<ShaderInfo> savedShaderInfoList = icicle
-                .getParcelableArrayList(ShaderConfig.STATE_SHADER_INFO);
+        ArrayList<ShaderInfo> savedShaderInfoList = BundleCompat.getParcelableArrayList(
+                icicle, ShaderConfig.STATE_SHADER_INFO, ShaderInfo.class);
 
         int size = savedShaderInfoList.size();
         for (int i = 0; i < size; i++) {
@@ -117,8 +147,8 @@ public class ShaderUtils {
 
         context.setSampleName(icicle.getString(ShaderConfig.STATE_SAMPLE_NAME));
         context.setNumOfShaders(icicle.getInt(ShaderConfig.STATE_NUM_OF_SHADER));
-        context.setSavedShaderInfo((ShaderInfo) icicle
-                .getParcelable(ShaderConfig.STATE_SAVED_SHADER_INFO));
+        context.setSavedShaderInfo(BundleCompat.getParcelable(
+                icicle, ShaderConfig.STATE_SAVED_SHADER_INFO, ShaderInfo.class));
         context.setShowInfo(icicle.getBoolean(ShaderConfig.STATE_SHOW_INFO));
         context.setShowFPS(icicle.getBoolean(ShaderConfig.STATE_SHOW_FPS));
         context.setUseGLES30(icicle.getBoolean(ShaderConfig.STATE_USE_GLES30));

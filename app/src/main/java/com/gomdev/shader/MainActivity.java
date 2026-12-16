@@ -1,20 +1,17 @@
 package com.gomdev.shader;
 
-import android.annotation.SuppressLint;
 import android.app.ActionBar;
 import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
 import android.opengl.GLSurfaceView;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 import android.util.Log;
 import android.view.View;
 
@@ -53,7 +50,7 @@ public class MainActivity extends FragmentActivity {
     private ArrayList<TabInfo> mTabInfos = new ArrayList<TabInfo>();
 
     private TabsAdapter mTabsAdapter;
-    private ViewPager mViewPager;
+    private ViewPager2 mViewPager;
     private SlidingTabLayout mSlidingTabLayout;
 
     private GLSurfaceView mView;
@@ -83,7 +80,6 @@ public class MainActivity extends FragmentActivity {
         mTabInfos.add(tab);
     }
 
-    @SuppressLint("NewApi")
     public void onCreate(Bundle savedInstanceState) {
         if (DEBUG) {
             Log.d(TAG, "onCreate()");
@@ -91,11 +87,10 @@ public class MainActivity extends FragmentActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        ShaderUtils.applyWindowInsetsPadding(this);
 
         ActionBar actionBar = getActionBar();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            actionBar.setElevation(0);
-        }
+        actionBar.setElevation(0);
 
         ShaderContext.newInstance();
 
@@ -204,20 +199,22 @@ public class MainActivity extends FragmentActivity {
     }
 
     private void setupTabs() {
-        mTabsAdapter = new TabsAdapter(
-                getSupportFragmentManager());
+        mTabsAdapter = new TabsAdapter(this);
 
-        mViewPager = (ViewPager) findViewById(R.id.pager);
+        mViewPager = (ViewPager2) findViewById(R.id.pager);
         mViewPager.setAdapter(mTabsAdapter);
+        // 탭 프래그먼트는 attach 될 때 mTabInfos 에 자신을 등록하고, 탭 전환과 GPU 정보 갱신이
+        // 그 참조로 호출된다. FragmentStateAdapter 는 화면 밖 프래그먼트를 제거할 수 있으므로 모든 탭을 유지한다.
+        mViewPager.setOffscreenPageLimit(mTabInfos.size() - 1);
 
         mSlidingTabLayout = (SlidingTabLayout) findViewById(R.id.sliding_tabs);
-        mSlidingTabLayout.setViewPager(mViewPager);
-        mSlidingTabLayout.setOnPageChangeListener(new MyPageChangeListener());
+        mSlidingTabLayout.setViewPager(mViewPager, mTabsAdapter);
+        mSlidingTabLayout.setOnPageChangeCallback(new MyPageChangeCallback());
 
-        int color = getResources().getColor(R.color.selectedIndicatorColor);
+        int color = getColor(R.color.selectedIndicatorColor);
         mSlidingTabLayout.setSelectedIndicatorColors(color);
 
-        int bgColor = getResources().getColor(R.color.colorPrimary);
+        int bgColor = getColor(R.color.colorPrimary);
         mSlidingTabLayout.setBackgroundColor(bgColor);
     }
 
@@ -229,7 +226,7 @@ public class MainActivity extends FragmentActivity {
         mTabInfos.get(index).mFragment = fragment;
     }
 
-    class MyPageChangeListener extends ViewPager.SimpleOnPageChangeListener {
+    class MyPageChangeCallback extends ViewPager2.OnPageChangeCallback {
 
         @Override
         public void onPageSelected(int position) {
@@ -257,16 +254,17 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
-    public class TabsAdapter extends FragmentPagerAdapter {
+    public class TabsAdapter extends FragmentStateAdapter
+            implements SlidingTabLayout.TabTitleProvider {
 
-        public TabsAdapter(FragmentManager fm) {
-            super(fm);
+        public TabsAdapter(FragmentActivity activity) {
+            super(activity);
         }
 
         @Override
-        public Fragment getItem(int i) {
+        public Fragment createFragment(int i) {
             if (DEBUG) {
-                Log.d(TAG + "_TabsAdapter", "getItem() i=" + i);
+                Log.d(TAG + "_TabsAdapter", "createFragment() i=" + i);
             }
 
             Fragment fragment = null;
@@ -288,7 +286,7 @@ public class MainActivity extends FragmentActivity {
         }
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return mTabInfos.size();
         }
 

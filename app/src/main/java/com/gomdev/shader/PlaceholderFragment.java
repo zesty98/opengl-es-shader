@@ -1,11 +1,12 @@
 package com.gomdev.shader;
 
-import android.app.Activity;
-import android.app.Fragment;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import androidx.fragment.app.Fragment;
 
 public class PlaceholderFragment extends Fragment {
     static final String CLASS = "PlaceholderFragment";
@@ -26,8 +27,8 @@ public class PlaceholderFragment extends Fragment {
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        mFragmentLayoutID = ((Ad) activity).getLayoutID();
-        super.onAttach(activity);
+    public void onAttach(Context context) {
+        mFragmentLayoutID = ((Ad) context).getLayoutID();
+        super.onAttach(context);
     }
 }

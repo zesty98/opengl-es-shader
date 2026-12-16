@@ -1,6 +1,7 @@
 package com.gomdev.shader;
 
 import android.app.Activity;
+import android.content.Context;
 import androidx.fragment.app.Fragment;
 import android.util.Log;
 
@@ -20,15 +21,15 @@ public abstract class MainFragment extends Fragment {
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(Context context) {
+        super.onAttach(context);
 
         if (DEBUG) {
             Log.d(TAG, "onAttach() " + this);
         }
 
-        mActivity = activity;
-        ((MainActivity) activity).setCurrentFragment(getFragmentPosition(), this);
+        mActivity = (Activity) context;
+        ((MainActivity) context).setCurrentFragment(getFragmentPosition(), this);
     }
 
     @Override

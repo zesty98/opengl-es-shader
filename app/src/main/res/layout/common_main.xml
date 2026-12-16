@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent" >
@@ -10,14 +11,17 @@
         android:layout_height="match_parent"
         android:orientation="vertical" >
 
+        <!-- 액티비티가 setContentView() 직후 이 프래그먼트의 뷰를 찾는다. FragmentContainerView 는
+             그때까지 프래그먼트 뷰를 만들지 않으므로 inflate 중에 뷰를 만드는 <fragment> 를 쓴다. -->
         <fragment
             android:id="@+id/placeholderFragment"
             android:name="com.gomdev.shader.PlaceholderFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_above="@+id/adFragment" />
+            android:layout_above="@+id/adFragment"
+            tools:ignore="FragmentTagUsage" />
 
-        <fragment
+        <androidx.fragment.app.FragmentContainerView
             android:id="@+id/adFragment"
             android:name="com.gomdev.shader.AdFragment"
             android:layout_width="match_parent"

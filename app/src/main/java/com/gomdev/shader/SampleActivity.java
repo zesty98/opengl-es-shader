@@ -17,7 +17,6 @@
 package com.gomdev.shader;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
 import android.view.Menu;
@@ -26,6 +25,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.fragment.app.FragmentActivity;
+
 import com.gomdev.gles.GLESConfig.Version;
 import com.gomdev.gles.GLESContext;
 import com.gomdev.gles.GLESFileUtils;
@@ -33,7 +34,7 @@ import com.gomdev.gles.GLESFileUtils;
 import java.util.ArrayList;
 
 @SuppressLint("Registered")
-public class SampleActivity extends Activity implements Ad {
+public class SampleActivity extends FragmentActivity implements Ad {
     static final String CLASS = "SampleActivity";
     static final String TAG = ShaderConfig.TAG + "_" + CLASS;
     static final boolean DEBUG = ShaderConfig.DEBUG;
@@ -49,6 +50,7 @@ public class SampleActivity extends Activity implements Ad {
         }
 
         setContentView(R.layout.common_main);
+        ShaderUtils.applyWindowInsetsPadding(this);
 
         hideInfomation();
     }
@@ -78,13 +80,13 @@ public class SampleActivity extends Activity implements Ad {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.shader_list:
-                showShaderListDialog();
-                return true;
-            case R.id.restore:
-                showRestoreDialog();
-                return true;
+        int id = item.getItemId();
+        if (id == R.id.shader_list) {
+            showShaderListDialog();
+            return true;
+        } else if (id == R.id.restore) {
+            showRestoreDialog();
+            return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -100,7 +102,7 @@ public class SampleActivity extends Activity implements Ad {
         hideInfomation();
 
         ShaderRestoreDialog dialog = new ShaderRestoreDialog();
-        dialog.show(getFragmentManager(), "restore");
+        dialog.show(getSupportFragmentManager(), "restore");
     }
 
     private boolean isEmptySavedFile() {
@@ -120,7 +122,7 @@ public class SampleActivity extends Activity implements Ad {
         hideInfomation();
 
         ShaderListDialog dialog = new ShaderListDialog();
-        dialog.show(getFragmentManager(), "shaderlist");
+        dialog.show(getSupportFragmentManager(), "shaderlist");
     }
 
     protected void setGLESVersion() {

@@ -52,9 +52,6 @@ public class MultiTextureRenderer extends SampleRenderer implements GLESRenderer
     private int mNumOfObjectsInHeight = 0;
     private int mNumOfObjects = 0;
 
-    private int mActionBarHeight = 0;
-    private int mStatusBarHeight = 0;
-
     private Version mVersion;
 
     private float mScreenRatio = 0f;
@@ -73,9 +70,6 @@ public class MultiTextureRenderer extends SampleRenderer implements GLESRenderer
         mRoot = mSM.createRootNode("Root");
 
         mRenderer.setListener(this);
-
-        mActionBarHeight = MultiTextureUtils.getActionBarHeight(context);
-        mStatusBarHeight = MultiTextureUtils.getStatusBarHeight(context);
     }
 
     public void destroy() {
@@ -231,8 +225,9 @@ public class MultiTextureRenderer extends SampleRenderer implements GLESRenderer
             Log.d(TAG, "touchDown() x=" + x + " y=" + y);
         }
 
-        y -= mStatusBarHeight;
-        y -= mActionBarHeight;
+        int[] surfaceLocation = getSurfaceLocationInWindow();
+        x -= surfaceLocation[0];
+        y -= surfaceLocation[1];
 
         int index = getIndex(x, y);
         boolean isChecked = mObjects[index].isChecked();

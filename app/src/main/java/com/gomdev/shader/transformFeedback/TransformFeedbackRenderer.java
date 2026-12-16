@@ -1,13 +1,10 @@
 package com.gomdev.shader.transformFeedback;
 
-import android.annotation.TargetApi;
-import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.opengl.GLES20;
 import android.opengl.GLES30;
-import android.os.Build;
 import android.util.Log;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.Interpolator;
@@ -97,7 +94,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
     private boolean mIsDownAnimation = false;
     private boolean mIsUpAnimation = false;
 
-    private int mSurfaceTop = 0;
 
     private float mDownX = 0f;
     private float mDownY = 0f;
@@ -135,7 +131,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
         mObject = null;
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     @Override
     public void onDrawFrame() {
         super.updateFPS();
@@ -270,10 +265,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
 
         int location = mShader.getUniformLocation("uPointSize");
         GLES20.glUniform1f(location, mPointSize);
-
-        int titleBarHeight = GLESUtils.getTitleBarHeight((Activity) mContext);
-        int statusBarHeight = GLESUtils.getStatusBarHeight((Activity) mContext);
-        mSurfaceTop = titleBarHeight + statusBarHeight;
     }
 
     private GLESCamera setupCamera(int width, int height) {
@@ -398,7 +389,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
         return vertexInfo;
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private void createVBO() {
         GLES30.glGenTransformFeedbacks(2, mTFs, 0);
         GLES30.glGenBuffers(5, mVBOs, 0);
@@ -442,7 +432,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
 
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     @Override
     protected boolean createShader() {
         if (DEBUG) {
@@ -483,8 +472,12 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
 
         mIsTouchDown = true;
 
+        int[] surfaceLocation = getSurfaceLocationInWindow();
+        x -= surfaceLocation[0];
+        y -= surfaceLocation[1];
+
         mDownX = x - mWidth * 0.5f;
-        mDownY = mHeight * 0.5f - (y - mSurfaceTop);
+        mDownY = mHeight * 0.5f - y;
 
 
         mIsDownAnimation = true;
@@ -562,7 +555,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
 
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     @Override
     public void enableVertexAttribute(GLESObject object) {
 
@@ -634,7 +626,6 @@ public class TransformFeedbackRenderer extends SampleRenderer implements GLESRen
         GLES30.glEnableVertexAttribArray(index);
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     @Override
     public void disableVertexAttribute(GLESObject object) {
         if (mVersion == GLESConfig.Version.GLES_30) {

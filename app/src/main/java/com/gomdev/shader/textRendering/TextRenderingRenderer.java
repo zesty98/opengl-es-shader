@@ -1,13 +1,11 @@
 package com.gomdev.shader.textRendering;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.opengl.GLES20;
 import android.opengl.GLES30;
-import android.os.Build;
 import android.util.Log;
 
 import com.gomdev.gles.GLESCamera;
@@ -194,7 +192,6 @@ public class TextRenderingRenderer extends SampleRenderer implements GLESRendere
     private int mPBOID = -1;
     private int mTextureID = -1;
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private void setupBufferObject() {
         int[] ids = new int[1];
 
@@ -218,7 +215,6 @@ public class TextRenderingRenderer extends SampleRenderer implements GLESRendere
         GLES30.glBindBuffer(GLES30.GL_PIXEL_UNPACK_BUFFER, 0);
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private void updateTextUsingPBO() {
         GLES30.glBindBuffer(GLES30.GL_PIXEL_UNPACK_BUFFER, mPBOID);
 
@@ -374,7 +370,6 @@ public class TextRenderingRenderer extends SampleRenderer implements GLESRendere
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private void unmap() {
         GLES30.glUnmapBuffer(GLES30.GL_PIXEL_UNPACK_BUFFER);
     }

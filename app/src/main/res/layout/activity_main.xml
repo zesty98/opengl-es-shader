@@ -15,20 +15,27 @@
         android:layout_height="match_parent"
         android:orientation="vertical" >
 
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/colorPrimaryDark"
+            android:layout_alignParentTop="true" />
+
         <com.gomdev.shader.SlidingTabLayout
             android:id="@+id/sliding_tabs"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" 
-            android:layout_alignParentTop="true"/>
+            android:layout_height="wrap_content"
+            android:layout_below="@id/divider" />
 
-        <androidx.viewpager.widget.ViewPager
+        <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/pager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_above="@+id/adFragment"
             android:layout_below="@id/sliding_tabs" />
 
-        <fragment
+        <androidx.fragment.app.FragmentContainerView
             android:id="@+id/adFragment"
             android:name="com.gomdev.shader.AdFragment"
             android:layout_width="match_parent"

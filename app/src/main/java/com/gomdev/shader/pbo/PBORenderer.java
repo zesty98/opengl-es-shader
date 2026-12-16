@@ -1,6 +1,5 @@
 package com.gomdev.shader.pbo;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -149,7 +148,11 @@ public class PBORenderer extends SampleRenderer implements GLESRendererListener 
         InputStream is = mContext.getResources().openRawResource(R.raw.large_image_2340x4160);
 
         try {
-            mDecoder = BitmapRegionDecoder.newInstance(is, false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                mDecoder = BitmapRegionDecoder.newInstance(is);
+            } else {
+                mDecoder = newDecoderBeforeS(is);
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -173,6 +176,12 @@ public class PBORenderer extends SampleRenderer implements GLESRendererListener 
         mAnimator.setDuration(0L, SCALE_ANIMATION_DURATION);
 
         mExecutor = (ThreadPoolExecutor) Executors.newFixedThreadPool(CPU_COUNT);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static BitmapRegionDecoder newDecoderBeforeS(InputStream is)
+            throws IOException {
+        return BitmapRegionDecoder.newInstance(is, false);
     }
 
     private void createScene() {
@@ -345,7 +354,6 @@ public class PBORenderer extends SampleRenderer implements GLESRendererListener 
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private void updatePBO() {
         int numOfUpdatedTexture = 0;
 
@@ -583,7 +591,6 @@ public class PBORenderer extends SampleRenderer implements GLESRendererListener 
     }
 
 
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
     private void setupBufferObject() {
         mPBOIDs = new int[mNumOfObjects];
         GLES30.glGenBuffers(mNumOfObjects, mPBOIDs, 0);

@@ -1,11 +1,9 @@
 package com.gomdev.shader.instancedRendering;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.opengl.GLES20;
 import android.opengl.GLES30;
 import android.opengl.Matrix;
-import android.os.Build;
 import android.util.Log;
 
 import com.gomdev.gles.GLESCamera;
@@ -34,7 +32,6 @@ import com.gomdev.shader.ShaderUtils;
 import java.nio.FloatBuffer;
 import java.util.Random;
 
-@TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class IRRenderer extends SampleRenderer implements GLESRendererListener {
     private static final String CLASS = "IRRenderer";
     private static final String TAG = IRConfig.TAG + "_" + CLASS;

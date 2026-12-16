@@ -1,15 +1,17 @@
 package com.gomdev.shader;
 
-import android.app.Activity;
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.fragment.app.FragmentActivity;
+
 import com.gomdev.gles.GLESFileUtils;
 
-public class ShaderEditActivity extends Activity implements Ad {
+public class ShaderEditActivity extends FragmentActivity implements Ad {
     static final String CLASS = "ShaderEditActivity";
     static final String TAG = ShaderConfig.TAG + "_" + CLASS;
     static final boolean DEBUG = ShaderConfig.DEBUG;
@@ -18,6 +20,9 @@ public class ShaderEditActivity extends Activity implements Ad {
 
     private String mShaderSource = null;
 
+    // shader_edit 은 common_main 의 PlaceholderFragment 가 setContentView() 안에서 inflate 하는
+    // fragment_shader_edit 에 있다.
+    @SuppressLint("MissingInflatedId")
     @Override
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
@@ -27,6 +32,7 @@ public class ShaderEditActivity extends Activity implements Ad {
         }
 
         setContentView(R.layout.common_main);
+        ShaderUtils.applyWindowInsetsPadding(this);
 
         mEditView = (EditText) findViewById(R.id.shader_edit);
 
@@ -59,25 +65,24 @@ public class ShaderEditActivity extends Activity implements Ad {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.save:
-                if (GLESFileUtils.isExternalStorageWriable() == false) {
-                    Toast.makeText(this, "SDCard is not available",
-                            Toast.LENGTH_SHORT).show();
-                    return false;
-                }
+        if (item.getItemId() == R.id.save) {
+            if (GLESFileUtils.isExternalStorageWriable() == false) {
+                Toast.makeText(this, "SDCard is not available",
+                        Toast.LENGTH_SHORT).show();
+                return false;
+            }
 
-                ShaderContext context = ShaderContext.getInstance();
-                String savedFileName = context.getSavedShaderInfo().mFilePath;
+            ShaderContext context = ShaderContext.getInstance();
+            String savedFileName = context.getSavedShaderInfo().mFilePath;
 
-                GLESFileUtils.write(savedFileName, mEditView.getText().toString());
+            GLESFileUtils.write(savedFileName, mEditView.getText().toString());
 
-                Toast.makeText(this, savedFileName + " Saved", Toast.LENGTH_SHORT)
-                        .show();
+            Toast.makeText(this, savedFileName + " Saved", Toast.LENGTH_SHORT)
+                    .show();
 
-                this.finish();
+            this.finish();
 
-                return true;
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }

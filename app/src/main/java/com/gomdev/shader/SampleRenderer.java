@@ -54,6 +54,17 @@ public abstract class SampleRenderer implements Renderer {
         mView = surfaceView;
     }
 
+    /**
+     * 액티비티가 받은 터치 좌표는 창 기준이다. GL 화면 기준 좌표가 필요하면 이 위치를 뺀다.
+     * GL 화면은 {@link ShaderUtils#applyWindowInsetsPadding} 이 준 padding 안쪽에 놓이므로
+     * 콘텐츠 뷰의 top 으로는 위치를 구할 수 없다.
+     */
+    protected int[] getSurfaceLocationInWindow() {
+        int[] location = new int[2];
+        mView.getLocationInWindow(location);
+        return location;
+    }
+
     protected void updateFPS() {
         int fps = (int) GLESUtils.getFPS();
 
