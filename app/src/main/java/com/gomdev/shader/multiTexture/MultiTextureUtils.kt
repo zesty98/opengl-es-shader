@@ -32,7 +32,7 @@ object MultiTextureUtils {
 
         val vertexInfo = GLESVertexInfo()
 
-        vertexInfo.setBuffer(shader.getPositionAttribIndex(), vertex, 3)
+        vertexInfo.setBuffer(shader.positionAttribIndex, vertex, 3)
 
         val texCoord = floatArrayOf(
             0f, 1f,
@@ -41,10 +41,10 @@ object MultiTextureUtils {
             1f, 0f
         )
 
-        vertexInfo.setBuffer(shader.getTexCoordAttribIndex(), texCoord, 2)
+        vertexInfo.setBuffer(shader.texCoordAttribIndex, texCoord, 2)
 
-        vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ARRAYS)
-        vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.TRIANGLE_STRIP)
+        vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ARRAYS
+        vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.TRIANGLE_STRIP
 
         return vertexInfo
     }

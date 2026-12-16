@@ -34,7 +34,7 @@ android {
 
 dependencies {
     // gles 라이브러리와 네이티브 라이브러리(libgomdev.so)
-    implementation 'com.gomdev:gles:1.02'
+    implementation 'com.gomdev:gles:2.0'
     // 1.19 부터 compileSdk 37 이 필요한데 AGP 9.1.0 은 36.1 까지만 지원한다.
     implementation 'androidx.core:core:1.18.0'
     implementation 'androidx.fragment:fragment:1.9.1'

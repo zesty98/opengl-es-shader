@@ -61,9 +61,9 @@ class ShaderIconRenderer : SampleRenderer {
     // 생성자 본문이 아래쪽에 선언된 리스너 필드를 쓴다.
     // Java 처럼 필드 초기화가 모두 끝난 뒤 본문이 실행되도록 보조 생성자로 둔다.
     constructor(context: Context) : super(context) {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
@@ -73,105 +73,105 @@ class ShaderIconRenderer : SampleRenderer {
 
             run {
                 mBG = mSM.createObject("BG")
-                mBG!!.setListener(mBGListener)
+                mBG!!.listener = mBGListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mBG!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mBG!!.glState = state
             }
 
-            mBGNode.addChild(mBG)
+            mBGNode.addChild(mBG!!)
         }
 
         run {
             mCubeNode = mSM.createNode("CubeNode")
-            mCubeNode.setListener(mCubeNodeListener)
+            mCubeNode.listener = mCubeNodeListener
             root.addChild(mCubeNode)
 
             run {
                 mFront = mSM.createObject("Front")
-                mFront!!.setListener(mFrontListener)
+                mFront!!.listener = mFrontListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(true)
-                state.setDepthFunc(GLES20.GL_LEQUAL)
-                mFront!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = true
+                state.depthFunc = GLES20.GL_LEQUAL
+                mFront!!.glState = state
 
-                mCubeNode.addChild(mFront)
+                mCubeNode.addChild(mFront!!)
             }
 
             run {
                 mLeft = mSM.createObject("Left")
-                mLeft!!.setListener(mLeftListener)
+                mLeft!!.listener = mLeftListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(true)
-                state.setDepthFunc(GLES20.GL_LEQUAL)
-                mLeft!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = true
+                state.depthFunc = GLES20.GL_LEQUAL
+                mLeft!!.glState = state
 
-                mCubeNode.addChild(mLeft)
+                mCubeNode.addChild(mLeft!!)
             }
 
             run {
                 mRight = mSM.createObject("Right")
-                mRight!!.setListener(mRightListener)
+                mRight!!.listener = mRightListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(true)
-                state.setDepthFunc(GLES20.GL_LEQUAL)
-                mRight!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = true
+                state.depthFunc = GLES20.GL_LEQUAL
+                mRight!!.glState = state
 
-                mCubeNode.addChild(mRight)
+                mCubeNode.addChild(mRight!!)
             }
 
             run {
                 mBack = mSM.createObject("Back")
-                mBack!!.setListener(mBackListener)
+                mBack!!.listener = mBackListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(true)
-                state.setDepthFunc(GLES20.GL_LEQUAL)
-                mBack!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = true
+                state.depthFunc = GLES20.GL_LEQUAL
+                mBack!!.glState = state
 
-                mCubeNode.addChild(mBack)
+                mCubeNode.addChild(mBack!!)
             }
 
             run {
                 mTop = mSM.createObject("Top")
-                mTop!!.setListener(mTopListener)
+                mTop!!.listener = mTopListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(true)
-                state.setDepthFunc(GLES20.GL_LEQUAL)
-                mTop!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = true
+                state.depthFunc = GLES20.GL_LEQUAL
+                mTop!!.glState = state
 
-                mCubeNode.addChild(mTop)
+                mCubeNode.addChild(mTop!!)
             }
 
             run {
                 mBottom = mSM.createObject("Bottom")
-                mBottom!!.setListener(mBottomListener)
+                mBottom!!.listener = mBottomListener
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(true)
-                state.setDepthFunc(GLES20.GL_LEQUAL)
-                mBottom!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = true
+                state.depthFunc = GLES20.GL_LEQUAL
+                mBottom!!.glState = state
 
-                mCubeNode.addChild(mBottom)
+                mCubeNode.addChild(mBottom!!)
             }
         }
     }
@@ -207,7 +207,7 @@ class ShaderIconRenderer : SampleRenderer {
         val camera = setupCamera(width, height)
 
         run {
-            mBG!!.setCamera(camera)
+            mBG!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mBGShader,
                     mScreenRatio * 2f, 2f, false, true, false, false)
@@ -221,7 +221,7 @@ class ShaderIconRenderer : SampleRenderer {
 
             if (mVersion == Version.GLES_30) {
                 GLES30.glBindTexture(GLES30.GL_TEXTURE_2D,
-                        texture.getTextureID())
+                        texture.textureID)
                 GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
                 GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D,
                         GLES30.GL_TEXTURE_MIN_FILTER,
@@ -231,7 +231,7 @@ class ShaderIconRenderer : SampleRenderer {
         }
 
         run {
-            mFront!!.setCamera(camera)
+            mFront!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     cubeSize, cubeSize,
@@ -241,7 +241,7 @@ class ShaderIconRenderer : SampleRenderer {
         }
 
         run {
-            mLeft!!.setCamera(camera)
+            mLeft!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     cubeSize, cubeSize,
@@ -251,7 +251,7 @@ class ShaderIconRenderer : SampleRenderer {
         }
 
         run {
-            mRight!!.setCamera(camera)
+            mRight!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     cubeSize, cubeSize,
@@ -261,7 +261,7 @@ class ShaderIconRenderer : SampleRenderer {
         }
 
         run {
-            mBack!!.setCamera(camera)
+            mBack!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     cubeSize, cubeSize,
@@ -271,7 +271,7 @@ class ShaderIconRenderer : SampleRenderer {
         }
 
         run {
-            mTop!!.setCamera(camera)
+            mTop!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     cubeSize, cubeSize,
@@ -281,7 +281,7 @@ class ShaderIconRenderer : SampleRenderer {
         }
 
         run {
-            mBottom!!.setCamera(camera)
+            mBottom!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     cubeSize, cubeSize,
@@ -301,7 +301,7 @@ class ShaderIconRenderer : SampleRenderer {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -408,7 +408,7 @@ class ShaderIconRenderer : SampleRenderer {
     private val mCubeNodeListener = object : GLESNodeListener {
 
         override fun update(node: GLESNode) {
-            val transform = node.getTransform()
+            val transform = node.transform
 
             transform.setIdentity()
 
@@ -419,96 +419,96 @@ class ShaderIconRenderer : SampleRenderer {
 
     private val mFrontListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, 0f, mPreTranslate)
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     private val mLeftListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, 0f, mPreTranslate)
             transform.setRotate(-90f, 0f, 1f, 0f)
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     private val mRightListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, 0f, mPreTranslate)
             transform.setRotate(90f, 0f, 1f, 0f)
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     private val mTopListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, 0f, mPreTranslate)
             transform.setRotate(-90f, 1f, 0f, 0f)
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     private val mBackListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, 0f, mPreTranslate)
             transform.setRotate(180f, 0f, 1f, 0f)
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     private val mBottomListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, 0f, mPreTranslate)
             transform.setRotate(90f, 1f, 0f, 0f)
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     private val mBGListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
         }
     }
 

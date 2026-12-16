@@ -56,7 +56,7 @@ class OptionsFragment : MainFragment() {
 
         getOptionsFromPref()
 
-        val version = GLESUtils.getGLESVersion(activity)
+        val version = GLESUtils.getGLESVersion(requireActivity())
         if (version == Version.GLES_30 || version == Version.GLES_31) {
             mOptionTypes = arrayOf(
                 Options.SHOW_INFO,

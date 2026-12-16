@@ -100,7 +100,7 @@ open class SampleActivity : FragmentActivity(), Ad {
 
         val shaders = context.getShaderInfoList()
         for (shaderInfo in shaders) {
-            if (GLESFileUtils.isExist(shaderInfo.mFilePath)) {
+            if (GLESFileUtils.isExist(shaderInfo.mFilePath!!)) {
                 return false
             }
         }
@@ -116,7 +116,7 @@ open class SampleActivity : FragmentActivity(), Ad {
     }
 
     protected fun setGLESVersion() {
-        val version = GLESContext.getInstance().getVersion()
+        val version = GLESContext.version
         when (version) {
             Version.GLES_20 -> mView.setEGLContextClientVersion(2)
             Version.GLES_30 -> mView.setEGLContextClientVersion(3)

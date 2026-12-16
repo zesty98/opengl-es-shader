@@ -63,24 +63,24 @@ class OQRenderer : SampleRenderer {
     private val mLightPos = GLESVector4(1f, 1f, 1f, 0f)
 
     constructor(context: Context) : super(context) {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("Cube")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mObject!!.glState = state
 
-        mObject!!.setListener(mObjListener)
+        mObject!!.listener = mObjListener
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -133,7 +133,7 @@ class OQRenderer : SampleRenderer {
     }
 
     private fun drawObjects(index: Int) {
-        val transform = mObject!!.getTransform()
+        val transform = mObject!!.transform
         transform.setIdentity()
         transform.setTranslate(
                 mTrans[index * NUM_OF_ELEMENT + 0],
@@ -156,7 +156,7 @@ class OQRenderer : SampleRenderer {
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         makeTransformInfo()
 
@@ -175,7 +175,7 @@ class OQRenderer : SampleRenderer {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -206,17 +206,17 @@ class OQRenderer : SampleRenderer {
         mIsVisibilityChecked = false
         mNumOfFrames = 0
 
-        val program = mShader.getProgram()
+        val program = mShader.program
         mNormalMatrixHandle = GLES20.glGetUniformLocation(program,
                 "uNormalMatrix")
 
         val location = GLES20.glGetUniformLocation(program,
                 "uLightPos")
         GLES20.glUniform4f(location,
-                mLightPos.getX(),
-                mLightPos.getY(),
-                mLightPos.getZ(),
-                mLightPos.getW())
+                mLightPos.x,
+                mLightPos.y,
+                mLightPos.z,
+                mLightPos.w)
     }
 
     override fun createShader(): Boolean {
@@ -287,16 +287,16 @@ class OQRenderer : SampleRenderer {
 
     internal val mObjListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
+        override fun update(obj: GLESObject) {
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getTransform()
-            val camera = `object`.getCamera()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.transform
+            val camera = obj.camera
 
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -308,7 +308,7 @@ class OQRenderer : SampleRenderer {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(mNormalMatrixHandle, 1, false,
                     normalMatrix, 0)

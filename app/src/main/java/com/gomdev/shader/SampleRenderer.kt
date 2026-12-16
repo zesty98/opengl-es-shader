@@ -25,7 +25,7 @@ abstract class SampleRenderer(context: Context) : GLSurfaceView.Renderer {
     init {
         mContext = context
 
-        GLESContext.getInstance().setContext(context)
+        GLESContext.context = context
 
         mHandler = SampleHandler(context)
     }

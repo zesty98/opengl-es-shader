@@ -126,7 +126,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
     private val mScreenNodeListener: GLESNodeListener = object : GLESNodeListener {
         override fun update(node: GLESNode) {
 
-            val transform = node.getTransform()
+            val transform = node.transform
             transform.setIdentity()
             if (mIsOnAnimation || mIsDownScale) {
                 transform.setScale(mCurrentScale)
@@ -137,7 +137,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
 
     private val mImageNodeListener: GLESNodeListener = object : GLESNodeListener {
         override fun update(node: GLESNode) {
-            val transform = node.getTransform()
+            val transform = node.transform
             transform.setIdentity()
             transform.setScale(mCurrentScale)
             transform.setTranslate(mCurrentTranslateX, mCurrentTranslateY, 0f)
@@ -145,21 +145,21 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
     }
 
     private val mLineObjectListener: GLESObjectListener = object : GLESObjectListener {
-        override fun update(`object`: GLESObject) {
+        override fun update(obj: GLESObject) {
 
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
             GLES20.glLineWidth(1f)
         }
     }
 
     private val mScreenObjectListener: GLESObjectListener = object : GLESObjectListener {
-        override fun update(`object`: GLESObject) {
+        override fun update(obj: GLESObject) {
 
         }
 
-        override fun apply(`object`: GLESObject) {
+        override fun apply(obj: GLESObject) {
             GLES20.glLineWidth(mLineWidth)
         }
     }
@@ -202,7 +202,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
         override fun onAnimation(current: GLESVector3) {
             mIsOnAnimation = true
 
-            val normalizedValue = current.getX()
+            val normalizedValue = current.x
             mNormalizedValue = normalizedValue
             if (mIsDownScale) {
                 mCurrentScale = 1f + (mDownScale - 1f) * normalizedValue
@@ -250,7 +250,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
             Log.d(TAG, "PBORenderer() cpu count=" + CPU_COUNT)
         }
 
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
         val `is` = mContext.resources.openRawResource(R.raw.large_image_2340x4160)
 
@@ -272,7 +272,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
 
         mLineWidth = GLESUtils.getPixelFromDpi(mContext, LINE_WIDTH_IN_DP).toFloat()
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
 
         createScene()
         setupInfoView()
@@ -288,41 +288,41 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
     private fun createScene() {
         mSM = GLESSceneManager.createSceneManager()
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
 
         val root = mSM.createRootNode("Root")
 
         mImageNode = mSM.createNode("ImageNode")
         root.addChild(mImageNode)
-        mImageNode.setListener(mImageNodeListener)
+        mImageNode.listener = mImageNodeListener
 
         mScreenNode = mSM.createNode("Node")
         root.addChild(mScreenNode)
-        mScreenNode.setListener(mScreenNodeListener)
+        mScreenNode.listener = mScreenNodeListener
 
         mObjects = Array(mNumOfObjects) { PBOObject() }
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(false)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = false
 
         for (i in 0 until mNumOfObjects) {
-            mObjects!![i].setGLState(state)
+            mObjects!![i].glState = state
             mImageNode.addChild(mObjects!![i])
 
             mObjects!![i].setTextureMapped(false)
         }
 
         mLineObject = mSM.createObject("Line")
-        mLineObject!!.setGLState(state)
-        mLineObject!!.setListener(mLineObjectListener)
-        mImageNode.addChild(mLineObject)
+        mLineObject!!.glState = state
+        mLineObject!!.listener = mLineObjectListener
+        mImageNode.addChild(mLineObject!!)
 
         mScreenObject = mSM.createObject("Screen")
-        mScreenObject!!.setGLState(state)
-        mScreenObject!!.setListener(mScreenObjectListener)
-        mScreenNode.addChild(mScreenObject)
+        mScreenObject!!.glState = state
+        mScreenObject!!.listener = mScreenObjectListener
+        mScreenNode.addChild(mScreenObject!!)
     }
 
     private fun setupInfoView() {
@@ -408,12 +408,12 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
 
                 mCompletionService.submit(Callable<BlockInfo> { decodeRegion(index, rect) })
             } else if (!isInScreen && `object`.isTextureMapped()) {
-                val texture = `object`.getTexture()
+                val texture = `object`.texture
                 if (texture != null) {
                     texture.destroy()
                 }
 
-                `object`.setTexture(null)
+                // 1.02 의 setTexture(null) 은 아무것도 하지 않았고 2.0 은 null 을 받지 않아 호출을 뺐다.
                 `object`.setTextureMapped(false)
             }
         }
@@ -561,7 +561,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
             for (j in 0 until mNumOfObjectInWidth) {
                 val index = i * mNumOfObjectInWidth + j
 
-                mObjects!![index].setCamera(camera)
+                mObjects!![index].camera = camera
 
                 objX = -halfWidth + GRID_SIZE * j
 
@@ -604,21 +604,21 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
                         mObjects!![index].setTexture(texture)
                         mObjects!![index].setTextureMapped(true)
                     } else {
-                        mObjects!![index].setTexture(null)
+                        // 1.02 의 setTexture(null) 은 아무것도 하지 않았고 2.0 은 null 을 받지 않아 호출을 뺐다.
                         mObjects!![index].setTextureMapped(false)
                     }
                 }
             }
         }
 
-        mLineObject!!.setCamera(camera)
+        mLineObject!!.camera = camera
         var vertexInfo = PBOUtils.createLineVertexInfo(mColorShader,
                 -mBitmapWidth * 0.5f, mBitmapHeight * 0.5f,
                 mBitmapWidth.toFloat(), mBitmapHeight.toFloat(),
                 mNumOfObjectInWidth, mNumOfObjectInHeight, GRID_SIZE)
         mLineObject!!.setVertexInfo(vertexInfo, true, false)
 
-        mScreenObject!!.setCamera(camera)
+        mScreenObject!!.camera = camera
         vertexInfo = PBOUtils.createScreenVertexInfo(mColorShader,
                 -mWidth * 0.5f + mLineWidth * 0.5f, mHeight * 0.5f - mLineWidth * 0.5f,
                 mWidth - mLineWidth, mHeight - mLineWidth)
@@ -673,7 +673,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.001f, eyeZ * 3f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -869,10 +869,10 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
 
     }
 
-    override fun enableVertexAttribute(`object`: GLESObject) {
+    override fun enableVertexAttribute(obj: GLESObject) {
         if (mVersion == Version.GLES_30) {
-            if (`object` is PBOObject) {
-                val pboObject = `object` as PBOObject
+            if (obj is PBOObject) {
+                val pboObject = obj as PBOObject
                 if (pboObject.isTextureMapped()) {
                     GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, pboObject.getTextureID())
                 }
@@ -880,7 +880,7 @@ class PBORenderer(context: Context) : SampleRenderer(context), GLESRendererListe
         }
     }
 
-    override fun disableVertexAttribute(`object`: GLESObject) {
+    override fun disableVertexAttribute(obj: GLESObject) {
 
     }
 

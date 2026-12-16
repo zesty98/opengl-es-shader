@@ -38,21 +38,18 @@ internal class Particle(x: Float, y: Float, z: Float) : GLESParticle(x, y, z) {
         return mVelocityFactor
     }
 
-    override fun setVelocityX(vel: Float) {
-        mVelocity.setX(vel)
+    override var velocityX: Float
+        get() = mVelocity.x
+        set(vel) {
+            mVelocity.x = vel
 
-        if (mVelocity.getX() != 1.0f) {
-            mNormalizedDuration = mDistance / mVelocity.getX()
+            if (mVelocity.x != 1.0f) {
+                mNormalizedDuration = mDistance / mVelocity.x
+            }
         }
-    }
 
-    override fun getVelocityX(): Float {
-        return mVelocity.getX()
-    }
-
-    override fun getNormalizedDuration(): Float {
-        return mNormalizedDuration
-    }
+    override val normalizedDuration: Float
+        get() = mNormalizedDuration
 
     companion object {
         private const val CLASS = "Particle"

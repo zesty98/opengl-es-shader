@@ -58,7 +58,7 @@ class ShaderEditActivity : FragmentActivity(), Ad {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.save) {
-            if (!GLESFileUtils.isExternalStorageWriable()) {
+            if (!GLESFileUtils.isExternalStorageWritable()) {
                 Toast.makeText(
                     this, "SDCard is not available",
                     Toast.LENGTH_SHORT
@@ -69,7 +69,7 @@ class ShaderEditActivity : FragmentActivity(), Ad {
             val context = ShaderContext.getInstance()!!
             val savedFileName = context.getSavedShaderInfo()!!.mFilePath
 
-            GLESFileUtils.write(savedFileName, mEditView.text.toString())
+            GLESFileUtils.write(savedFileName!!, mEditView.text.toString())
 
             Toast.makeText(this, savedFileName + " Saved", Toast.LENGTH_SHORT)
                 .show()

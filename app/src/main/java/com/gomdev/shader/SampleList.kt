@@ -63,10 +63,10 @@ class SampleList(context: Context) {
         )
 
         if (useGLES30) {
-            GLESContext.getInstance().setVersion(Version.GLES_30)
+            GLESContext.version = Version.GLES_30
             mVersion = Version.GLES_30
         } else {
-            GLESContext.getInstance().setVersion(Version.GLES_20)
+            GLESContext.version = Version.GLES_20
             mVersion = Version.GLES_20
         }
 

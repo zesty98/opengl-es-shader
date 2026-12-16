@@ -61,11 +61,11 @@ object ShaderUtils {
         return builder.toString()
     }
 
-    fun getShaderSource(context: Context): String? {
+    fun getShaderSource(context: Context): String {
         val shaderContext = ShaderContext.getInstance()!!
         val savedShaderInfo = shaderContext.getSavedShaderInfo()
 
-        val savedFileName = savedShaderInfo!!.mFilePath
+        val savedFileName = savedShaderInfo!!.mFilePath!!
         var shaderSource: String? = null
         val file = File(savedFileName)
         if (file.exists()) {
@@ -73,19 +73,21 @@ object ShaderUtils {
         } else {
             val shaderResID = savedShaderInfo.mResID
             shaderSource = GLESUtils
-                .getStringFromReosurce(context, shaderResID)
+                .getStringFromResource(context, shaderResID)
         }
 
-        return shaderSource
+        // gles 2.0 의 setShaderSource 는 null 을 받지 않는다. 파일을 읽지 못하면 빈 소스를 넘겨
+        // 컴파일이 실패하게 한다. 1.02 에 null 을 넘겼을 때처럼 load() 가 false 를 돌려줘 오류 화면이 뜬다.
+        return shaderSource ?: ""
     }
 
-    fun getShaderSource(context: Context, i: Int): String? {
+    fun getShaderSource(context: Context, i: Int): String {
         val shaderContext = ShaderContext.getInstance()!!
 
         val shaderInfos = shaderContext.getShaderInfoList()
         val shaderInfo = shaderInfos[i]
 
-        val savedFileName = shaderInfo.mFilePath
+        val savedFileName = shaderInfo.mFilePath!!
         var shaderSource: String? = null
         val file = File(savedFileName)
         if (file.exists()) {
@@ -93,19 +95,19 @@ object ShaderUtils {
         } else {
             val shaderResID = shaderInfo.mResID
             shaderSource = GLESUtils
-                .getStringFromReosurce(context, shaderResID)
+                .getStringFromResource(context, shaderResID)
         }
 
-        return shaderSource
+        return shaderSource ?: ""
     }
 
-    fun getFragmentShaderSource(context: Context, i: Int): String? {
+    fun getFragmentShaderSource(context: Context, i: Int): String {
         val shaderContext = ShaderContext.getInstance()!!
 
         val shaderInfos = shaderContext.getShaderInfoList()
         val shaderInfo = shaderInfos[i]
 
-        val savedFileName = shaderInfo.mFilePath
+        val savedFileName = shaderInfo.mFilePath!!
         var shaderSource: String? = null
         val file = File(savedFileName)
         if (file.exists()) {
@@ -113,10 +115,10 @@ object ShaderUtils {
         } else {
             val shaderResID = shaderInfo.mResID
             shaderSource = GLESUtils
-                .getStringFromReosurce(context, shaderResID)
+                .getStringFromResource(context, shaderResID)
         }
 
-        return shaderSource
+        return shaderSource ?: ""
     }
 
     fun restoreShaderContext(icicle: Bundle) {
@@ -235,7 +237,7 @@ object ShaderUtils {
 
         val vertexInfo = GLESVertexInfo()
 
-        vertexInfo.setBuffer(shader.getPositionAttribIndex(), vertex, 3)
+        vertexInfo.setBuffer(shader.positionAttribIndex, vertex, 3)
 
         if (useTexCoord) {
             val texCoord = floatArrayOf(
@@ -245,7 +247,7 @@ object ShaderUtils {
                 1f, 0f
             )
 
-            vertexInfo.setBuffer(shader.getTexCoordAttribIndex(), texCoord, 2)
+            vertexInfo.setBuffer(shader.texCoordAttribIndex, texCoord, 2)
         }
 
         if (useNormal) {
@@ -256,7 +258,7 @@ object ShaderUtils {
                 0f, 0f, 1f
             )
 
-            vertexInfo.setBuffer(shader.getNormalAttribIndex(), normal, 3)
+            vertexInfo.setBuffer(shader.normalAttribIndex, normal, 3)
         }
 
         if (useColor) {
@@ -267,7 +269,7 @@ object ShaderUtils {
                 red, green, blue, 1f,
             )
 
-            vertexInfo.setBuffer(shader.getColorAttribIndex(), color, 4)
+            vertexInfo.setBuffer(shader.colorAttribIndex, color, 4)
         }
 
         if (useIndex) {
@@ -278,11 +280,11 @@ object ShaderUtils {
 
             vertexInfo.setIndexBuffer(index)
 
-            vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ELEMENTS)
-            vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.TRIANGLES)
+            vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ELEMENTS
+            vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.TRIANGLES
         } else {
-            vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ARRAYS)
-            vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.TRIANGLE_STRIP)
+            vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ARRAYS
+            vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.TRIANGLE_STRIP
         }
 
         return vertexInfo

@@ -139,7 +139,11 @@ class CompressedTextureRenderer(context: Context) : SampleRenderer(context) {
                 } else {
                     mObject!!.show()
                 }
-                mObject!!.setTexture(info!!.getTexture())
+                // 1.02 의 setTexture 는 null 을 받으면 아무것도 하지 않았다. 2.0 은 null 을 받지 않는다.
+                val texture = info!!.getTexture()
+                if (texture != null) {
+                    mObject!!.setTexture(texture)
+                }
                 mInfoView.text = info.getInfo()
 
                 mView.requestRender()
@@ -149,9 +153,9 @@ class CompressedTextureRenderer(context: Context) : SampleRenderer(context) {
     }
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
 
         setupInfoView()
 
@@ -265,34 +269,34 @@ class CompressedTextureRenderer(context: Context) : SampleRenderer(context) {
 
         run {
             val state = GLESGLState()
-            state.setCullFaceState(true)
-            state.setCullFace(GLES20.GL_BACK)
-            state.setDepthState(true)
-            state.setDepthFunc(GLES20.GL_LEQUAL)
-            state.setBlendState(true)
+            state.cullFaceState = true
+            state.cullFace = GLES20.GL_BACK
+            state.depthState = true
+            state.depthFunc = GLES20.GL_LEQUAL
+            state.blendState = true
             state.setBlendFunc(
                     GLES20.GL_SRC_ALPHA,
                     GLES20.GL_ONE_MINUS_SRC_ALPHA)
 
-            mObject!!.setGLState(state)
+            mObject!!.glState = state
         }
 
         run {
             val state = GLESGLState()
-            state.setCullFaceState(true)
-            state.setCullFace(GLES20.GL_BACK)
-            state.setDepthState(true)
-            state.setDepthFunc(GLES20.GL_LEQUAL)
-            state.setBlendState(true)
+            state.cullFaceState = true
+            state.cullFace = GLES20.GL_BACK
+            state.depthState = true
+            state.depthFunc = GLES20.GL_LEQUAL
+            state.blendState = true
             state.setBlendFunc(
                     GLES20.GL_SRC_ALPHA,
                     GLES20.GL_ONE_MINUS_SRC_ALPHA)
 
-            mBGObject!!.setGLState(state)
+            mBGObject!!.glState = state
         }
 
-        mRoot.addChild(mBGObject)
-        mRoot.addChild(mObject)
+        mRoot.addChild(mBGObject!!)
+        mRoot.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -318,8 +322,8 @@ class CompressedTextureRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
-        mBGObject!!.setCamera(camera)
+        mObject!!.camera = camera
+        mBGObject!!.camera = camera
 
         val vertexInfo = GLESMeshUtils.createPlane(mShader,
                 width.toFloat(), height.toFloat(), false, true, false, false)
@@ -340,7 +344,7 @@ class CompressedTextureRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.01f, eyeZ * 10f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -388,9 +392,9 @@ class CompressedTextureRenderer(context: Context) : SampleRenderer(context) {
                 e.printStackTrace()
             }
             val builder = GLESTexture.Builder(
-                    GLES20.GL_TEXTURE_2D, compressedTextureInfo!!.getWidth(), compressedTextureInfo.getHeight())
+                    GLES20.GL_TEXTURE_2D, compressedTextureInfo!!.width, compressedTextureInfo.height)
                     .setInternalFormat(info.getInternalFormat())
-            val texture = builder.load(compressedTextureInfo.getData())
+            val texture = builder.load(compressedTextureInfo.data!!)
 
             val textureInfo = mTextureInfos[type]
             textureInfo!!.setTexture(texture)

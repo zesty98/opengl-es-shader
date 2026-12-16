@@ -55,13 +55,13 @@ class MultiTextureRenderer(context: Context) : SampleRenderer(context), GLESRend
             Log.d(TAG, "MultiTextureRenderer()")
         }
 
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         mRoot = mSM.createRootNode("Root")
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
     }
 
     fun destroy() {
@@ -98,10 +98,10 @@ class MultiTextureRenderer(context: Context) : SampleRenderer(context), GLESRend
         mObjects = arrayOfNulls(mNumOfObjects)
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(false)
-        state.setBlendState(true)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = false
+        state.blendState = true
         state.setBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
 
         mRoot.removeAll()
@@ -109,10 +109,10 @@ class MultiTextureRenderer(context: Context) : SampleRenderer(context), GLESRend
         for (i in 0 until mNumOfObjects) {
             val obj = MultiTextureObject("Object $i")
             mObjects!![i] = obj
-            obj.setGLState(state)
-            obj.setCamera(camera)
+            obj.glState = state
+            obj.camera = camera
             obj.setShader(mShader)
-            obj.setListener(mListener)
+            obj.listener = mListener
             obj.setIndex(i)
 
             mRoot.addChild(obj)
@@ -150,7 +150,7 @@ class MultiTextureRenderer(context: Context) : SampleRenderer(context), GLESRend
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.001f, eyeZ * 3f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -244,29 +244,29 @@ class MultiTextureRenderer(context: Context) : SampleRenderer(context), GLESRend
     fun touchCancel(x: Float, y: Float) {
     }
 
-    override fun setupVBO(shader: GLESShader?, vertexInfo: GLESVertexInfo?) {
+    override fun setupVBO(shader: GLESShader, vertexInfo: GLESVertexInfo) {
 
     }
 
-    override fun setupVAO(shader: GLESShader?, vertexInfo: GLESVertexInfo?) {
+    override fun setupVAO(shader: GLESShader, vertexInfo: GLESVertexInfo) {
 
     }
 
-    override fun enableVertexAttribute(obj: GLESObject?) {
+    override fun enableVertexAttribute(obj: GLESObject) {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mCheckTexture.getTextureID())
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mCheckTexture.textureID)
     }
 
-    override fun disableVertexAttribute(obj: GLESObject?) {
+    override fun disableVertexAttribute(obj: GLESObject) {
 
     }
 
     private val mListener: GLESObjectListener = object : GLESObjectListener {
-        override fun update(obj: GLESObject?) {
+        override fun update(obj: GLESObject) {
 
         }
 
-        override fun apply(obj: GLESObject?) {
+        override fun apply(obj: GLESObject) {
             val multiTextureObject = obj as MultiTextureObject
             if (multiTextureObject.isChecked()) {
                 val location = mShader.getUniformLocation("uUseMultiTexture")

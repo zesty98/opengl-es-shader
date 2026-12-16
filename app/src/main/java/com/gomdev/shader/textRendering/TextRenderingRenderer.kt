@@ -71,9 +71,9 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
             Log.d(TAG, "TextRenderingRenderer()")
         }
 
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         createScene()
 
         mMargin = GLESUtils.getPixelFromDpi(mContext, TEXT_MARGIN.toFloat())
@@ -82,20 +82,20 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
     private fun createScene() {
         mSM = GLESSceneManager.createSceneManager()
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
 
         val root: GLESNode = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("Object")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -143,7 +143,7 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         val vertexInfo = GLESMeshUtils.createPlane(
             mShader,
@@ -159,7 +159,7 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
                 GLES20.GL_TEXTURE_2D, mBitmap.width, mBitmap.height
             )
             mTexture = builder.load(mBitmap)
-            mTextureID = mTexture.getTextureID()
+            mTextureID = mTexture.textureID
 
             mObject!!.setTexture(mTexture)
         }
@@ -183,7 +183,7 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.001f, eyeZ * 3f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -345,7 +345,7 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
 
     }
 
-    override fun enableVertexAttribute(`object`: GLESObject) {
+    override fun enableVertexAttribute(obj: GLESObject) {
         if (mVersion == Version.GLES_30) {
             unmap()
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, mTextureID)
@@ -367,7 +367,7 @@ class TextRenderingRenderer(context: Context) : SampleRenderer(context), GLESRen
         GLES30.glUnmapBuffer(GLES30.GL_PIXEL_UNPACK_BUFFER)
     }
 
-    override fun disableVertexAttribute(`object`: GLESObject) {
+    override fun disableVertexAttribute(obj: GLESObject) {
         GLES30.glBindBuffer(GLES30.GL_PIXEL_UNPACK_BUFFER, 0)
     }
 

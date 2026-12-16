@@ -52,22 +52,22 @@ class WhiteholeRenderer(context: Context) : SampleRenderer(context) {
     private var mBoundaryRingSize = 0f
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mWhiteholeObject = WhiteholeObject()
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mWhiteholeObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mWhiteholeObject!!.glState = state
 
-        root.addChild(mWhiteholeObject)
+        root.addChild(mWhiteholeObject!!)
 
     }
 
@@ -109,7 +109,7 @@ class WhiteholeRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mWhiteholeObject!!.setCamera(camera)
+        mWhiteholeObject!!.camera = camera
         mWhiteholeObject!!.setScreenSize(width.toFloat(), height.toFloat())
 
         val vertexInfo = GLESMeshUtils.createPlaneMesh(
@@ -132,7 +132,7 @@ class WhiteholeRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(left, right, bottom, top, near, far)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -256,8 +256,8 @@ class WhiteholeRenderer(context: Context) : SampleRenderer(context) {
     private fun createAnimation() {
         mCallback = object : GLESAnimatorCallback {
 
-            override fun onAnimation(currentValue: GLESVector3?) {
-                mRadius = currentValue!!.getX()
+            override fun onAnimation(current: GLESVector3) {
+                mRadius = current.x
                 mWhiteholeObject!!.setRadius(mRadius)
             }
 

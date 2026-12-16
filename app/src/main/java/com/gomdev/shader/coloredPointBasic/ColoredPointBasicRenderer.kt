@@ -43,28 +43,28 @@ class ColoredPointBasicRenderer(context: Context) : SampleRenderer(context) {
     private var mScreenRatio = 0f
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("BasicObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        state.setBlendState(true)
-        state.setBlendFuncSeperate(
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        state.blendState = true
+        state.setBlendFuncSeparate(
             GLES20.GL_SRC_ALPHA,
             GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ONE,
             GLES20.GL_ONE_MINUS_SRC_ALPHA
         )
-        mObject!!.setGLState(state)
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -83,7 +83,7 @@ class ColoredPointBasicRenderer(context: Context) : SampleRenderer(context) {
     }
 
     private fun update() {
-        val transform = mObject!!.getTransform()
+        val transform = mObject!!.transform
 
         transform.setIdentity()
 
@@ -98,14 +98,14 @@ class ColoredPointBasicRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         val vertexInfo = createParticles(width.toFloat(), height.toFloat())
         mObject!!.setVertexInfo(vertexInfo, false, false)
 
         val pointSize = GLESUtils.getPixelFromDpi(mContext, 10f).toFloat()
         val location = GLES20.glGetUniformLocation(
-            mShader.getProgram(),
+            mShader.program,
             "uPointSize"
         )
         GLES20.glUniform1f(location, pointSize)
@@ -121,7 +121,7 @@ class ColoredPointBasicRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -159,17 +159,17 @@ class ColoredPointBasicRenderer(context: Context) : SampleRenderer(context) {
             color[i * NUM_ELEMENT_OF_COLOR + 3] = 1.0f
         }
         vertexInfo.setBuffer(
-            mShader.getPositionAttribIndex(), position,
+            mShader.positionAttribIndex, position,
             NUM_ELEMENT_OF_POSITION
         )
 
         vertexInfo.setBuffer(
-            mShader.getColorAttribIndex(), color,
+            mShader.colorAttribIndex, color,
             NUM_ELEMENT_OF_COLOR
         )
 
-        vertexInfo.setPrimitiveMode(PrimitiveMode.POINTS)
-        vertexInfo.setRenderType(RenderType.DRAW_ARRAYS)
+        vertexInfo.primitiveMode = PrimitiveMode.POINTS
+        vertexInfo.renderType = RenderType.DRAW_ARRAYS
 
         return vertexInfo
     }

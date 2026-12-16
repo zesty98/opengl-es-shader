@@ -86,28 +86,28 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
     init {
         mContext = context
 
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("Object")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        state.setBlendState(true)
-        state.setBlendFuncSeperate(GLES20.GL_SRC_ALPHA,
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        state.blendState = true
+        state.setBlendFuncSeparate(GLES20.GL_SRC_ALPHA,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ONE,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        mObject!!.setGLState(state)
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
     }
 
     fun destroy() {
@@ -175,22 +175,22 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
                 x = mPosBuffer.get(i * NUM_ELEMENT_OF_POSITION + 0)
                 y = mPosBuffer.get(i * NUM_ELEMENT_OF_POSITION + 1)
 
-                if (mNormalizedTime > particle.getNormalizedDuration()) {
+                if (mNormalizedTime > particle.normalizedDuration) {
                     elapsedTime = 0f
                 }
 
-                x = x + dir.getX() * elapsedTime * particle.getVelocityX()
+                x = x + dir.x * elapsedTime * particle.velocityX
 
                 if (mNormalizedTime == 0f) {
-                    mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, particle.mX)
+                    mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, particle.x)
                 } else {
                     mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, x)
                 }
 
-                y = y + dir.getY() * elapsedTime * particle.getVelocityX()
+                y = y + dir.y * elapsedTime * particle.velocityX
 
                 if (mNormalizedTime == 0f) {
-                    mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, particle.mY)
+                    mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, particle.y)
                 } else {
                     mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, y)
                 }
@@ -198,7 +198,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
 //            }
             mPosBuffer.position(0)
 
-            mVertexInfo.setBuffer(mShader.getPositionAttribIndex(), mPosBuffer)
+            mVertexInfo.setBuffer(mShader.positionAttribIndex, mPosBuffer)
         } else {
             mShader.useProgram()
             val location = mShader.getUniformLocation("uUserData")
@@ -225,7 +225,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
         GLES30.glViewport(0, 0, width, height)
 
         val camera = setupCamera(width, height)
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         mPointSize = width.toFloat() / NUM_OF_POINT_IN_WIDTH
 
@@ -257,7 +257,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.01f, eyeZ * 10f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -269,7 +269,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
         val numOfPointInHeight = Math.ceil(temp.toDouble()).toInt()
         mNumOfPoints = NUM_OF_POINT_IN_WIDTH * numOfPointInHeight
 
-        vertexInfo.setNumOfVertex(mNumOfPoints)
+        vertexInfo.numOfVertex = mNumOfPoints
 
         val position = FloatArray(mNumOfPoints * NUM_ELEMENT_OF_POSITION)
         val texCoord = FloatArray(mNumOfPoints * NUM_ELEMENT_OF_TEXCOORD)
@@ -344,11 +344,11 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
         var attribIndex = 0
 
         if (GLESConfig.Version.GLES_20 == mVersion) {
-            attribIndex = mShader.getPositionAttribIndex()
+            attribIndex = mShader.positionAttribIndex
             vertexInfo.setBuffer(attribIndex, position, NUM_ELEMENT_OF_POSITION)
             mPosBuffer = vertexInfo.getBuffer(attribIndex) as FloatBuffer
 
-            attribIndex = mShader.getTexCoordAttribIndex()
+            attribIndex = mShader.texCoordAttribIndex
             vertexInfo.setBuffer(attribIndex, texCoord, NUM_ELEMENT_OF_TEXCOORD)
             mTexBuffer = vertexInfo.getBuffer(attribIndex) as FloatBuffer
         } else {
@@ -363,8 +363,8 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
             mUserDataBuffer = GLESUtils.makeFloatBuffer(userDatas)
         }
 
-        vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.POINTS)
-        vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ARRAYS)
+        vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.POINTS
+        vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ARRAYS
 
         return vertexInfo
     }
@@ -427,7 +427,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
         }
 
         if (mVersion == GLESConfig.Version.GLES_30) {
-            GLES30.glTransformFeedbackVaryings(mShader.getProgram(), sVaryings,
+            GLES30.glTransformFeedbackVaryings(mShader.program, sVaryings,
                     GLES30.GL_INTERLEAVED_ATTRIBS)
 
             mShader.linkProgram()
@@ -468,27 +468,27 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
         for (i in 0 until size) {
             val particle = mParticles[i]
 
-            dir.set(mDownX - particle.mX, mDownY - particle.mY, 0f)
+            dir.set(mDownX - particle.x, mDownY - particle.y, 0f)
             val length = dir.length()
             dir.normalize()
-            particle.setDirection(dir.getX(), dir.getY(), dir.getZ())
+            particle.setDirection(dir.x, dir.y, dir.z)
             particle.setDistance(length)
 
             val velocity = length * particle.getVelocityFactor()
-            particle.setVelocityX(velocity)
+            particle.velocityX = velocity
 
             if (mVersion == GLESConfig.Version.GLES_20) {
-                mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, particle.mX)
-                mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, particle.mY)
+                mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, particle.x)
+                mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, particle.y)
                 mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 2, 0f)
                 mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 3, 1f)
             } else {
-                val particleNormalizedDuration = particle.getNormalizedDuration()
+                val particleNormalizedDuration = particle.normalizedDuration
 
                 mUserDataBuffer.put(i * 4 + 0, velocity)
                 mUserDataBuffer.put(i * 4 + 1, particleNormalizedDuration)
-                mUserDataBuffer.put(i * 4 + 2, dir.getX())
-                mUserDataBuffer.put(i * 4 + 3, dir.getY())
+                mUserDataBuffer.put(i * 4 + 2, dir.x)
+                mUserDataBuffer.put(i * 4 + 3, dir.y)
             }
         }
 //        }
@@ -533,7 +533,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
 
     }
 
-    override fun enableVertexAttribute(`object`: GLESObject) {
+    override fun enableVertexAttribute(obj: GLESObject) {
 
         if (mVersion == GLESConfig.Version.GLES_30) {
             mShader.useProgram()
@@ -566,7 +566,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
     private fun bindVertexBuffers(vbo: Int) {
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vbo)
 
-        val index = mShader.getPositionAttribIndex()
+        val index = mShader.positionAttribIndex
         GLES30.glVertexAttribPointer(index, 4, GLES30.GL_FLOAT, false,
                 4 * GLESConfig.FLOAT_SIZE_BYTES,
                 0)
@@ -586,7 +586,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
     private fun bindTexCoordBuffer(vbo: Int) {
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vbo)
 
-        val index = mShader.getTexCoordAttribIndex()
+        val index = mShader.texCoordAttribIndex
         GLES30.glVertexAttribPointer(index, NUM_ELEMENT_OF_TEXCOORD, GLES30.GL_FLOAT, false,
                 NUM_ELEMENT_OF_TEXCOORD * GLESConfig.FLOAT_SIZE_BYTES,
                 0)
@@ -603,7 +603,7 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
         GLES30.glEnableVertexAttribArray(index)
     }
 
-    override fun disableVertexAttribute(`object`: GLESObject) {
+    override fun disableVertexAttribute(obj: GLESObject) {
         if (mVersion == GLESConfig.Version.GLES_30) {
             GLES30.glEndTransformFeedback()
             GLES30.glBindTransformFeedback(GLES30.GL_TRANSFORM_FEEDBACK, 0)
@@ -617,13 +617,13 @@ class TransformFeedbackRenderer(context: Context) : SampleRenderer(context), GLE
     private fun unbindVertexBuffer() {
         mShader.useProgram()
 
-        var index = mShader.getPositionAttribIndex()
+        var index = mShader.positionAttribIndex
         GLES30.glDisableVertexAttribArray(index)
 
         index = mShader.getAttribLocation("aOriginPosition")
         GLES30.glDisableVertexAttribArray(index)
 
-        index = mShader.getTexCoordAttribIndex()
+        index = mShader.texCoordAttribIndex
         GLES30.glDisableVertexAttribArray(index)
 
         index = mShader.getAttribLocation("aVelocityFactor")

@@ -70,9 +70,9 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
     private var mIndex = 0
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
@@ -80,32 +80,32 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
         mCubeObject = mSM.createObject("Cube")
 
         mState = GLESGLState()
-        mState.setCullFaceState(true)
-        mState.setCullFace(GLES20.GL_BACK)
-        mState.setDepthState(true)
-        mState.setBlendState(false)
+        mState.cullFaceState = true
+        mState.cullFace = GLES20.GL_BACK
+        mState.depthState = true
+        mState.blendState = false
         mState.setBlendFunc(
                 GLES20.GL_SRC_ALPHA,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        mParticleObject!!.setGLState(mState)
+        mParticleObject!!.glState = mState
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        state.setBlendState(true)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        state.blendState = true
         state.setBlendFunc(
                 GLES20.GL_SRC_ALPHA,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        mCubeObject!!.setGLState(state)
+        mCubeObject!!.glState = state
 
         mIsParticlesSorted = false
 
-        root.addChild(mCubeObject)
-        root.addChild(mParticleObject)
+        root.addChild(mCubeObject!!)
+        root.addChild(mParticleObject!!)
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
 
         setupBlendingInfoView()
     }
@@ -151,49 +151,49 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
 
     private fun update() {
 
-        val positionIndex = mParticleShader.getPositionAttribIndex()
+        val positionIndex = mParticleShader.positionAttribIndex
         val positionBuffer = mVertexInfo
                 .getBuffer(positionIndex) as FloatBuffer
         val colorBuffer = mVertexInfo
-                .getBuffer(mParticleShader.getColorAttribIndex()) as FloatBuffer
+                .getBuffer(mParticleShader.colorAttribIndex) as FloatBuffer
 
         if (mIsParticlesSorted) {
             for (i in 0 until NUM_OF_PARTICLES) {
                 val particle = mSortedParticles[i]
                 positionBuffer
-                        .put(i * NUM_ELEMENT_OF_POSITION + 0, particle.mX)
+                        .put(i * NUM_ELEMENT_OF_POSITION + 0, particle.x)
                 positionBuffer
-                        .put(i * NUM_ELEMENT_OF_POSITION + 1, particle.mY)
+                        .put(i * NUM_ELEMENT_OF_POSITION + 1, particle.y)
                 positionBuffer
-                        .put(i * NUM_ELEMENT_OF_POSITION + 2, particle.mZ)
+                        .put(i * NUM_ELEMENT_OF_POSITION + 2, particle.z)
 
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 0, particle.mR)
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 1, particle.mG)
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 2, particle.mB)
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 3, particle.mA)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 0, particle.r)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 1, particle.g)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 2, particle.b)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 3, particle.a)
 
-                mPointSizeBuffer.put(i, particle.mSize)
+                mPointSizeBuffer.put(i, particle.size)
             }
         } else {
             for (i in 0 until NUM_OF_PARTICLES) {
                 val particle = mParticles[i]
                 positionBuffer
-                        .put(i * NUM_ELEMENT_OF_POSITION + 0, particle.mX)
+                        .put(i * NUM_ELEMENT_OF_POSITION + 0, particle.x)
                 positionBuffer
-                        .put(i * NUM_ELEMENT_OF_POSITION + 1, particle.mY)
+                        .put(i * NUM_ELEMENT_OF_POSITION + 1, particle.y)
                 positionBuffer
-                        .put(i * NUM_ELEMENT_OF_POSITION + 2, particle.mZ)
+                        .put(i * NUM_ELEMENT_OF_POSITION + 2, particle.z)
 
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 0, particle.mR)
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 1, particle.mG)
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 2, particle.mB)
-                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 3, particle.mA)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 0, particle.r)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 1, particle.g)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 2, particle.b)
+                colorBuffer.put(i * NUM_ELEMENT_OF_COLOR + 3, particle.a)
 
-                mPointSizeBuffer.put(i, particle.mSize)
+                mPointSizeBuffer.put(i, particle.size)
             }
         }
 
-        val transform = mCubeObject!!.getTransform()
+        val transform = mCubeObject!!.transform
         transform.setIdentity()
         transform.setRotate(30f, 1f, 0f, 0f)
         transform.rotate(45f, 0f, 1f, 0f)
@@ -206,8 +206,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
 
         val camera = setupCamera(width, height)
 
-        mParticleObject!!.setCamera(camera)
-        mCubeObject!!.setCamera(camera)
+        mParticleObject!!.camera = camera
+        mCubeObject!!.camera = camera
 
         mVertexInfo = createParticles(width.toFloat(), height.toFloat())
         mParticleObject!!.setVertexInfo(mVertexInfo, false, false)
@@ -227,7 +227,7 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -274,32 +274,32 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
             color[i * NUM_ELEMENT_OF_COLOR + 2] = b
             color[i * NUM_ELEMENT_OF_COLOR + 3] = a
 
-            particle.mR = r
-            particle.mG = g
-            particle.mB = b
-            particle.mA = a
+            particle.r = r
+            particle.g = g
+            particle.b = b
+            particle.a = a
 
             particleSize = basePointSize + mRandom.nextFloat() * basePointSize *
                     2f
             size[i * NUM_ELEMENT_OF_POINTSIZE] = particleSize
 
-            particle.mSize = particleSize
+            particle.size = particleSize
 
             mParticles.add(particle)
             mSortedParticles.add(particle)
         }
 
-        val positionIndex = mParticleShader.getPositionAttribIndex()
+        val positionIndex = mParticleShader.positionAttribIndex
         mVertexInfo.setBuffer(positionIndex, position,
                 NUM_ELEMENT_OF_POSITION)
 
-        mVertexInfo.setBuffer(mParticleShader.getColorAttribIndex(), color,
+        mVertexInfo.setBuffer(mParticleShader.colorAttribIndex, color,
                 NUM_ELEMENT_OF_COLOR)
 
         mPointSizeBuffer = GLESUtils.makeFloatBuffer(size)
 
-        mVertexInfo.setPrimitiveMode(PrimitiveMode.POINTS)
-        mVertexInfo.setRenderType(RenderType.DRAW_ARRAYS)
+        mVertexInfo.primitiveMode = PrimitiveMode.POINTS
+        mVertexInfo.renderType = RenderType.DRAW_ARRAYS
 
         quicksort(mSortedParticles, 0, mSortedParticles.size - 1)
 
@@ -319,14 +319,14 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
                           right: Int): Int {
         val pivotIndex = right
         val pivotParticle = particles[pivotIndex]
-        val pivotValue = pivotParticle.mZ
+        val pivotValue = pivotParticle.z
         swap(particles, pivotIndex, right)
         var storeIndex = left
 
         var particle: GLESParticle? = null
         for (i in left until right) {
             particle = particles[i]
-            if (particle.mZ < pivotValue) {
+            if (particle.z < pivotValue) {
                 swap(particles, i, storeIndex)
                 storeIndex++
             }
@@ -390,7 +390,7 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
             mParticleShader.setColorAttribIndex(attribName)
 
             mPointSizeLocation = GLES20.glGetAttribLocation(
-                    mParticleShader.getProgram(),
+                    mParticleShader.program,
                     "aPointSize")
         }
 
@@ -434,8 +434,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
 
         when (index) {
             0 -> {
-                mState.setDepthState(true)
-                mState.setBlendState(true)
+                mState.depthState = true
+                mState.blendState = true
                 mState.setBlendFunc(
                         GLES20.GL_SRC_ALPHA,
                         GLES20.GL_ONE_MINUS_SRC_ALPHA)
@@ -452,8 +452,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
                 mBlendingInfoView.text = builder.toString()
             }
             1 -> {
-                mState.setDepthState(false)
-                mState.setBlendState(true)
+                mState.depthState = false
+                mState.blendState = true
                 mState.setBlendFunc(
                         GLES20.GL_SRC_ALPHA,
                         GLES20.GL_ONE_MINUS_SRC_ALPHA)
@@ -470,8 +470,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
                 mBlendingInfoView.text = builder.toString()
             }
             2 -> {
-                mState.setDepthState(true)
-                mState.setBlendState(true)
+                mState.depthState = true
+                mState.blendState = true
                 mState.setBlendFunc(
                         GLES20.GL_SRC_ALPHA,
                         GLES20.GL_ONE_MINUS_SRC_ALPHA)
@@ -488,8 +488,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
                 mBlendingInfoView.text = builder.toString()
             }
             3 -> {
-                mState.setDepthState(true)
-                mState.setBlendState(false)
+                mState.depthState = true
+                mState.blendState = false
                 mIsParticlesSorted = false
 
                 builder = StringBuilder()
@@ -528,8 +528,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
 
     }
 
-    override fun enableVertexAttribute(`object`: GLESObject) {
-        if (`object` === mCubeObject) {
+    override fun enableVertexAttribute(obj: GLESObject) {
+        if (obj === mCubeObject) {
             return
         }
 
@@ -548,8 +548,8 @@ class ColoredPointBlendingRenderer(context: Context) : SampleRenderer(context),
         GLES20.glEnableVertexAttribArray(userAttribLocation)
     }
 
-    override fun disableVertexAttribute(`object`: GLESObject) {
-        if (`object` === mCubeObject) {
+    override fun disableVertexAttribute(obj: GLESObject) {
+        if (obj === mCubeObject) {
             return
         }
 

@@ -41,22 +41,22 @@ class TexturedRectangleRenderer(context: Context) : SampleRenderer(context) {
     private var mScreenRatio = 0f
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mTextureObject = mSM.createObject("TextureObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mTextureObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mTextureObject!!.glState = state
 
-        root.addChild(mTextureObject)
+        root.addChild(mTextureObject!!)
     }
 
     fun destroy() {
@@ -75,7 +75,7 @@ class TexturedRectangleRenderer(context: Context) : SampleRenderer(context) {
     }
 
     private fun update() {
-        val transform = mTextureObject!!.getTransform()
+        val transform = mTextureObject!!.transform
 
         transform.setIdentity()
 
@@ -90,7 +90,7 @@ class TexturedRectangleRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mTextureObject!!.setCamera(camera)
+        mTextureObject!!.camera = camera
 
         val vertexInfo = GLESMeshUtils.createPlane(mTextureShader,
                 mScreenRatio * 2f - 0.1f, 2f - 0.1f, false, true, false, false)
@@ -108,7 +108,7 @@ class TexturedRectangleRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }

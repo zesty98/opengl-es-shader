@@ -29,7 +29,7 @@ class ShaderRestoreDialog : DialogFragment() {
         mSampleName = shaderInfos[0].mSampleName
 
         for (info in shaderInfos) {
-            if (GLESFileUtils.isExist(info.mFilePath)) {
+            if (GLESFileUtils.isExist(info.mFilePath!!)) {
                 mSavedShaders.add(info.mTitle)
             }
         }

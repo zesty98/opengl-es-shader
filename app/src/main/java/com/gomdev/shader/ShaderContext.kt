@@ -99,15 +99,15 @@ class ShaderContext private constructor() {
         val supportedVersion = getInstance()!!.getSupportedGLESVersion()
         if (supportedVersion != Version.GLES_30 && supportedVersion != Version.GLES_31) {
             mUseGLES30 = false
-            GLESContext.getInstance().setVersion(Version.GLES_20)
+            GLESContext.version = Version.GLES_20
             return
         }
         mUseGLES30 = useGLES30
 
         if (useGLES30) {
-            GLESContext.getInstance().setVersion(Version.GLES_30)
+            GLESContext.version = Version.GLES_30
         } else {
-            GLESContext.getInstance().setVersion(Version.GLES_20)
+            GLESContext.version = Version.GLES_20
         }
     }
 

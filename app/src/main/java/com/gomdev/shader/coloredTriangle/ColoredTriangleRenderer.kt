@@ -37,22 +37,22 @@ class ColoredTriangleRenderer(context: Context) : SampleRenderer(context) {
     private var mScreenRatio = 0f
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mBasicObject = mSM.createObject("BasicObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mBasicObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mBasicObject!!.glState = state
 
-        root.addChild(mBasicObject)
+        root.addChild(mBasicObject!!)
     }
 
     fun destroy() {
@@ -71,7 +71,7 @@ class ColoredTriangleRenderer(context: Context) : SampleRenderer(context) {
     }
 
     private fun update() {
-        val transform = mBasicObject!!.getTransform()
+        val transform = mBasicObject!!.transform
 
         transform.setIdentity()
 
@@ -86,7 +86,7 @@ class ColoredTriangleRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mBasicObject!!.setCamera(camera)
+        mBasicObject!!.camera = camera
 
         val vertexInfo = GLESMeshUtils.createTriangle(mBasicShader,
                 mScreenRatio * 2f - 0.1f, 2f - 0.1f, false, false, true, false,
@@ -104,7 +104,7 @@ class ColoredTriangleRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }

@@ -65,26 +65,26 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
     private var mNormalizedTime = 0f
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("BasicObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        state.setBlendState(true)
-        state.setBlendFuncSeperate(GLES20.GL_SRC_ALPHA,
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        state.blendState = true
+        state.setBlendFuncSeparate(GLES20.GL_SRC_ALPHA,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ONE,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        mObject!!.setGLState(state)
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -139,21 +139,21 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
         val size = mParticles.size
         for (i in 0 until size) {
             val particle = mParticles[i]
-            if (normalizedTime > particle.getNormalizedDuration()) {
-                particleTime = particle.getNormalizedDuration()
+            if (normalizedTime > particle.normalizedDuration) {
+                particleTime = particle.normalizedDuration
             } else {
                 particleTime = normalizedTime
             }
-            x = particle.mX + (mDownXInSpace - particle.mX) * particleTime *
-                    particle.getVelocityX()
+            x = particle.x + (mDownXInSpace - particle.x) * particleTime *
+                    particle.velocityX
             mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, x)
 
-            y = particle.mY + (mDownYInSpace - particle.mY) * particleTime *
-                    particle.getVelocityX()
+            y = particle.y + (mDownYInSpace - particle.y) * particleTime *
+                    particle.velocityX
             mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, y)
         }
         mPosBuffer.position(0)
-        mVertexInfo.setBuffer(mShader.getPositionAttribIndex(), mPosBuffer)
+        mVertexInfo.setBuffer(mShader.positionAttribIndex, mPosBuffer)
 
         mView.requestRender()
     }
@@ -168,7 +168,7 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         mPointSize = width.toFloat() / NUM_OF_POINT_IN_WIDTH
         mPointSizeInSpace = 2f * mScreenRatio * mPointSize / width
@@ -183,7 +183,7 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
         val texture = builder.load(bitmap)
         mObject!!.setTexture(texture)
 
-        val location = GLES20.glGetUniformLocation(mShader.getProgram(),
+        val location = GLES20.glGetUniformLocation(mShader.program,
                 "uPointSize")
         GLES20.glUniform1f(location, mPointSize)
     }
@@ -198,7 +198,7 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -253,7 +253,7 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
                 velocity = mRandom.nextFloat() * 0.5f + 1f
 
                 val particle = GLESParticle(posX, posY, posZ)
-                particle.setVelocityX(velocity)
+                particle.velocityX = velocity
 
                 mParticles.add(particle)
 
@@ -265,15 +265,15 @@ class ColoredPointAdvRenderer(context: Context) : SampleRenderer(context) {
                 texCoord[yTexOffset + xTexOffset + 1] = t
             }
         }
-        var attribIndex = mShader.getPositionAttribIndex()
+        var attribIndex = mShader.positionAttribIndex
         vertexInfo.setBuffer(attribIndex, position, NUM_ELEMENT_OF_POSITION)
         mPosBuffer = vertexInfo.getBuffer(attribIndex) as FloatBuffer
 
-        attribIndex = mShader.getTexCoordAttribIndex()
+        attribIndex = mShader.texCoordAttribIndex
         vertexInfo.setBuffer(attribIndex, texCoord, NUM_ELEMENT_OF_TEXCOORD)
 
-        vertexInfo.setPrimitiveMode(PrimitiveMode.POINTS)
-        vertexInfo.setRenderType(RenderType.DRAW_ARRAYS)
+        vertexInfo.primitiveMode = PrimitiveMode.POINTS
+        vertexInfo.renderType = RenderType.DRAW_ARRAYS
 
         return vertexInfo
     }

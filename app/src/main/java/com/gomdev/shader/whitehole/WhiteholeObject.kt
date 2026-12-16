@@ -23,7 +23,7 @@ class WhiteholeObject : GLESObject {
     // 부 생성자 본문은 모든 프로퍼티 초기화 뒤에 실행되므로, Java 와 같이
     // 아래쪽에 선언된 mWhiteholeObjectListener 가 이미 대입된 상태에서 setListener 가 불린다.
     constructor() : super("WhiteholeObject") {
-        setListener(mWhiteholeObjectListener)
+        listener = mWhiteholeObjectListener
     }
 
     override fun update() {
@@ -39,17 +39,17 @@ class WhiteholeObject : GLESObject {
     }
 
     override fun getUniformLocations() {
-        mPositionInVSHandle = mShader.getUniformLocation("uTouchPosInVS")
-        mPositionInFSHandle = mShader.getUniformLocation("uTouchPosInFS")
+        mPositionInVSHandle = shader!!.getUniformLocation("uTouchPosInVS")
+        mPositionInFSHandle = shader!!.getUniformLocation("uTouchPosInFS")
 
-        mRadiusHandle = mShader.getUniformLocation("uRadius")
+        mRadiusHandle = shader!!.getUniformLocation("uRadius")
         GLES20.glUniform1f(mRadiusHandle, 0.1f)
 
-        val handle = mShader.getUniformLocation("uBandWidth")
-        val context = GLESContext.getInstance().getContext()
+        val handle = shader!!.getUniformLocation("uBandWidth")
+        val context = GLESContext.context
         GLES20.glUniform1f(
             handle, GLESUtils
-                .getPixelFromDpi(context, WhiteholeConfig.BAND_WIDTH).toFloat()
+                .getPixelFromDpi(context!!, WhiteholeConfig.BAND_WIDTH).toFloat()
         )
     }
 
@@ -73,11 +73,11 @@ class WhiteholeObject : GLESObject {
 
     private val mWhiteholeObjectListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(obj: GLESObject?) {
+        override fun update(obj: GLESObject) {
 
         }
 
-        override fun apply(obj: GLESObject?) {
+        override fun apply(obj: GLESObject) {
             GLES20.glUniform2f(
                 mPositionInVSHandle, mDownPosInVS[0],
                 mDownPosInVS[1]

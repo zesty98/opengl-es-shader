@@ -55,22 +55,22 @@ class CubemapAdvRenderer(context: Context) : SampleRenderer(context) {
     )
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("TextureObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -89,17 +89,17 @@ class CubemapAdvRenderer(context: Context) : SampleRenderer(context) {
     }
 
     private fun update() {
-        val transform = mObject!!.getTransform()
+        val transform = mObject!!.transform
 
         transform.setIdentity()
 
         transform.setRotate(mMoveX * 0.2f, 0f, 1f, 0f)
         transform.rotate(mMoveY * 0.2f, 1f, 0f, 0f)
 
-        val camera = mObject!!.getCamera()
+        val camera = mObject!!.camera
 
-        val vMatrix = camera.getViewMatrix()
-        val mMatrix = transform.getMatrix()
+        val vMatrix = camera!!.viewMatrix
+        val mMatrix = transform.matrix
 
         val vmMatrix = FloatArray(16)
         Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -124,7 +124,7 @@ class CubemapAdvRenderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         val size = mScreenRatio
         val vertexInfo = GLESMeshUtils.createPlane(
@@ -146,7 +146,7 @@ class CubemapAdvRenderer(context: Context) : SampleRenderer(context) {
         val builder = GLESTexture.Builder(
             GLES20.GL_TEXTURE_CUBE_MAP, imgWidth, imgHeight
         )
-        val texture = builder.load(bitmaps)
+        val texture = builder.load(bitmaps.requireNoNulls())
         mObject!!.setTexture(texture)
     }
 
@@ -160,10 +160,10 @@ class CubemapAdvRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         val location = GLES20.glGetUniformLocation(
-            mShader.getProgram(),
+            mShader.program,
             "uEyePos"
         )
         GLES20.glUniform4f(location, 0f, 0f, eyeZ, 1f)
@@ -177,7 +177,7 @@ class CubemapAdvRenderer(context: Context) : SampleRenderer(context) {
         mObject!!.setShader(mShader)
 
         mNormalMatrixHandle = GLES20.glGetUniformLocation(
-            mShader.getProgram(),
+            mShader.program,
             "uNormalMatrix"
         )
     }

@@ -41,8 +41,8 @@ class MipmapRenderer(context: Context) : SampleRenderer(context) {
     // 아래 init 블록이 이 리스너를 쓰므로 init 보다 앞에 선언한다.
     private val mNonMipampListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(obj: GLESObject?) {
-            val transform = obj!!.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(0f, mScreenRatio, 0f)
@@ -50,43 +50,43 @@ class MipmapRenderer(context: Context) : SampleRenderer(context) {
             transform.setTranslate(0f, -0.5f, 0f)
         }
 
-        override fun apply(obj: GLESObject?) {
+        override fun apply(obj: GLESObject) {
         }
     }
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         run {
             mNonMipmap = mSM.createObject("NonMipmap")
-            mNonMipmap!!.setListener(mNonMipampListener)
+            mNonMipmap!!.listener = mNonMipampListener
 
             val state = GLESGLState()
-            state.setCullFaceState(true)
-            state.setCullFace(GLES20.GL_BACK)
-            state.setDepthState(true)
-            state.setDepthFunc(GLES20.GL_LEQUAL)
-            mNonMipmap!!.setGLState(state)
+            state.cullFaceState = true
+            state.cullFace = GLES20.GL_BACK
+            state.depthState = true
+            state.depthFunc = GLES20.GL_LEQUAL
+            mNonMipmap!!.glState = state
 
-            root.addChild(mNonMipmap)
+            root.addChild(mNonMipmap!!)
         }
 
         run {
             mMipmap = mSM.createObject("Mipmap")
-            mMipmap!!.setListener(mNonMipampListener)
+            mMipmap!!.listener = mNonMipampListener
 
             val state = GLESGLState()
-            state.setCullFaceState(true)
-            state.setCullFace(GLES20.GL_BACK)
-            state.setDepthState(true)
-            state.setDepthFunc(GLES20.GL_LEQUAL)
-            mMipmap!!.setGLState(state)
+            state.cullFaceState = true
+            state.cullFace = GLES20.GL_BACK
+            state.depthState = true
+            state.depthFunc = GLES20.GL_LEQUAL
+            mMipmap!!.glState = state
 
-            root.addChild(mMipmap)
+            root.addChild(mMipmap!!)
         }
     }
 
@@ -115,7 +115,7 @@ class MipmapRenderer(context: Context) : SampleRenderer(context) {
         run {
             val camera = setupCamera(0, height / 2, width, height / 2)
 
-            mNonMipmap!!.setCamera(camera)
+            mNonMipmap!!.camera = camera
 
             val vertexInfo = GLESMeshUtils
                 .createPlane(
@@ -135,7 +135,7 @@ class MipmapRenderer(context: Context) : SampleRenderer(context) {
         run {
             val camera = setupCamera(0, 0, width, height / 2)
 
-            mMipmap!!.setCamera(camera)
+            mMipmap!!.camera = camera
 
             val vertexInfo = GLESMeshUtils
                 .createPlane(
@@ -154,14 +154,14 @@ class MipmapRenderer(context: Context) : SampleRenderer(context) {
             if (mVersion == Version.GLES_20) {
                 GLES20.glBindTexture(
                     GLES20.GL_TEXTURE_2D,
-                    texture.getTextureID()
+                    texture.textureID
                 )
                 val bitmapInfo = GLESBitmapInfo(bitmap)
-                GLESUtils.generateMipamp(bitmapInfo)
+                GLESUtils.generateMipmap(bitmapInfo)
             } else {
                 GLES30.glBindTexture(
                     GLES30.GL_TEXTURE_2D,
-                    texture.getTextureID()
+                    texture.textureID
                 )
                 GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
                 GLES30.glTexParameterf(
@@ -184,7 +184,7 @@ class MipmapRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.1f, 400f)
 
-        camera.setViewport(GLESRect(x, y, width, height))
+        camera.viewport = GLESRect(x, y, width, height)
 
         return camera
     }

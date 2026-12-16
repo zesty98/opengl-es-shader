@@ -54,36 +54,36 @@ class PFLRenderer : SampleRenderer {
     private val mLightLight = GLESVector4(0f, 0f, 0f, 1f)
 
     constructor(context: Context) : super(context) {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
 
         run {
             mCubeObject = mSM.createObject("Cube")
-            mCubeObject!!.setGLState(state)
-            mCubeObject!!.setListener(mCubeObjectListener)
+            mCubeObject!!.glState = state
+            mCubeObject!!.listener = mCubeObjectListener
 
-            root.addChild(mCubeObject)
+            root.addChild(mCubeObject!!)
         }
 
         run {
             mLightObject = mSM.createObject("Light")
-            mLightObject!!.setGLState(state)
-            mLightObject!!.setListener(mLightObjectListener)
+            mLightObject!!.glState = state
+            mLightObject!!.listener = mLightObjectListener
 
-            root.addChild(mLightObject)
+            root.addChild(mLightObject!!)
         }
 
         mAnimator.setDuration(0, 10000)
-        mAnimator.setRepeat(true)
+        mAnimator.isRepeat = true
     }
 
     fun destroy() {
@@ -113,7 +113,7 @@ class PFLRenderer : SampleRenderer {
         val camera = setupCamera(width, height)
 
         run {
-            mCubeObject!!.setCamera(camera)
+            mCubeObject!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createCube(mShader,
                     mScreenRatio * 0.5f, true, false, true)
@@ -121,7 +121,7 @@ class PFLRenderer : SampleRenderer {
         }
 
         run {
-            mLightObject!!.setCamera(camera)
+            mLightObject!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createSphere(mShader,
                     0.1f, 10, 10,
@@ -142,7 +142,7 @@ class PFLRenderer : SampleRenderer {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -155,7 +155,7 @@ class PFLRenderer : SampleRenderer {
         mCubeObject!!.setShader(mShader)
         mLightObject!!.setShader(mShader)
 
-        val program = mShader.getProgram()
+        val program = mShader.program
         mNormalMatrixHandle = GLES20.glGetUniformLocation(program,
                 "uNormalMatrix")
         mLightPosHandle = GLES20.glGetUniformLocation(program,
@@ -240,9 +240,9 @@ class PFLRenderer : SampleRenderer {
 
                 }
 
-                override fun onAnimation(vector: GLESVector3) {
-                    val x = (Math.cos(vector.getX().toDouble()) * mRadius).toFloat()
-                    val y = (Math.sin(vector.getX().toDouble()) * mRadius).toFloat()
+                override fun onAnimation(current: GLESVector3) {
+                    val x = (Math.cos(current.x.toDouble()) * mRadius).toFloat()
+                    val y = (Math.sin(current.x.toDouble()) * mRadius).toFloat()
                     val z = 0f
                     mCubeLight.set(x, y, z, 0.0f)
                 }
@@ -250,8 +250,8 @@ class PFLRenderer : SampleRenderer {
 
     private val mCubeObjectListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setRotate(mMoveX * 0.2f, 0f, 1f, 0f)
@@ -259,13 +259,13 @@ class PFLRenderer : SampleRenderer {
 
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getTransform()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.transform
 
-            val camera = `object`.getCamera()
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val camera = obj.camera
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -277,16 +277,16 @@ class PFLRenderer : SampleRenderer {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(mNormalMatrixHandle, 1, false,
                     normalMatrix, 0)
 
             GLES20.glUniform4f(mLightPosHandle,
-                    mCubeLight.getX(),
-                    mCubeLight.getY(),
-                    mCubeLight.getZ(),
-                    mCubeLight.getW())
+                    mCubeLight.x,
+                    mCubeLight.y,
+                    mCubeLight.z,
+                    mCubeLight.w)
 
             val lightState = intArrayOf(
                     1,
@@ -305,21 +305,21 @@ class PFLRenderer : SampleRenderer {
 
     internal val mLightObjectListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
-            transform.setTranslate(mCubeLight.getX(), mCubeLight.getY(), mCubeLight.getZ())
+            transform.setTranslate(mCubeLight.x, mCubeLight.y, mCubeLight.z)
 
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getTransform()
-            val camera = `object`.getCamera()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.transform
+            val camera = obj.camera
 
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -331,16 +331,16 @@ class PFLRenderer : SampleRenderer {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(mNormalMatrixHandle, 1, false,
                     normalMatrix, 0)
 
             GLES20.glUniform4f(mLightPosHandle,
-                    mLightLight.getX(),
-                    mLightLight.getY(),
-                    mLightLight.getZ(),
-                    mLightLight.getW())
+                    mLightLight.x,
+                    mLightLight.y,
+                    mLightLight.z,
+                    mLightLight.w)
 
             val lightState = intArrayOf(
                     1,

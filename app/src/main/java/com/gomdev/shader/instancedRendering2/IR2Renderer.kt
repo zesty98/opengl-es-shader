@@ -64,16 +64,16 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
 
     internal val mObjListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
+        override fun update(obj: GLESObject) {
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getTransform()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.transform
 
-            val camera = `object`.getCamera()
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val camera = obj.camera
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -85,7 +85,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(
                 mNormalMatrixHandle, 1, false,
@@ -95,24 +95,24 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
     }
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root: GLESNode = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("Cube")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
-        mObject!!.setGLState(state)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
+        mObject!!.glState = state
 
-        mObject!!.setListener(mObjListener)
+        mObject!!.listener = mObjListener
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
     }
 
     fun destroy() {
@@ -125,7 +125,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
 
         if (mVersion == Version.GLES_30) {
-            val transform: GLESTransform = mObject!!.getTransform()
+            val transform: GLESTransform = mObject!!.transform
             transform.setIdentity()
             transform.setRotate(mMoveX * 0.2f, 0f, 1f, 0f)
             transform.rotate(mMoveY * 0.2f, 1f, 0f, 0f)
@@ -134,7 +134,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
             mRenderer.drawScene(mSM)
         } else {
             for (i in 0 until NUM_OF_INSTANCE) {
-                val transform: GLESTransform = mObject!!.getTransform()
+                val transform: GLESTransform = mObject!!.transform
                 transform.setIdentity()
                 transform.setTranslate(
                     mTranslateDatas[i * NUM_OF_ELEMENT + 0],
@@ -165,7 +165,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         makeInstanceDataBuffer()
 
@@ -184,8 +184,8 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
             )
             mObject!!.setVertexInfo(vertexInfo, true, true)
 
-            vertexInfo.setRenderType(RenderType.DRAW_ELEMENTS_INSTANCED)
-            vertexInfo.setNumOfInstance(NUM_OF_INSTANCE)
+            vertexInfo.renderType = RenderType.DRAW_ELEMENTS_INSTANCED
+            vertexInfo.numOfInstance = NUM_OF_INSTANCE
         }
     }
 
@@ -199,7 +199,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -250,7 +250,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
                 GLES30.GL_DYNAMIC_DRAW
             )
 
-            val program = mShader.getProgram()
+            val program = mShader.program
 
             // translate
             GLES30.glBindBuffer(GLES30.GL_UNIFORM_BUFFER, uBufferID1)
@@ -305,7 +305,7 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
 
         mObject!!.setShader(mShader)
 
-        val program = mShader.getProgram()
+        val program = mShader.program
         mNormalMatrixHandle = GLES20.glGetUniformLocation(
             program,
             "uNormalMatrix"
@@ -313,10 +313,10 @@ class IR2Renderer(context: Context) : SampleRenderer(context) {
         var location = GLES20.glGetUniformLocation(program, "uLightPos")
         GLES20.glUniform4f(
             location,
-            mLightPos.getX(),
-            mLightPos.getY(),
-            mLightPos.getZ(),
-            mLightPos.getW()
+            mLightPos.x,
+            mLightPos.y,
+            mLightPos.z,
+            mLightPos.w
         )
 
         location = GLES20.glGetUniformLocation(program, "uLightState")

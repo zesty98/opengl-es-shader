@@ -71,29 +71,29 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
     private var mMaxRadius = 0f
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("BasicObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(false)
-        state.setBlendState(true)
-        state.setBlendFuncSeperate(
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = false
+        state.blendState = true
+        state.setBlendFuncSeparate(
                 GLES20.GL_SRC_ALPHA,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA,
                 GLES20.GL_SRC_ALPHA,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        mObject!!.setGLState(state)
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
     }
 
     fun destroy() {
@@ -148,8 +148,8 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
         for (i in 0 until size) {
             val particle = mParticles[i]
 
-            distFromTouch = Math.hypot((particle.mX - mDownXInSpace).toDouble(),
-                    (particle.mY - mDownYInSpace).toDouble()).toFloat()
+            distFromTouch = Math.hypot((particle.x - mDownXInSpace).toDouble(),
+                    (particle.y - mDownYInSpace).toDouble()).toFloat()
             if (distFromTouch <= mMaxRadius) {
                 normalizedDist = mInterpolator
                         .getInterpolation(distFromTouch / mMaxRadius)
@@ -167,7 +167,7 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
             mUserBuffer.put(i * NUM_ELEMENT_OF_USER_ATTRIB, userData)
         }
         mPosBuffer.position(0)
-        val positionIndex = mShader.getPositionAttribIndex()
+        val positionIndex = mShader.positionAttribIndex
         mVertexInfo.setBuffer(positionIndex, mPosBuffer)
 
         mUserBuffer.position(0)
@@ -184,7 +184,7 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
         mScreenRatio = width.toFloat() / height
 
         val camera = setupCamera(width, height)
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         mMaxDepth = mScreenRatio * 0.05f
         mMaxRadius = mScreenRatio * 0.5f
@@ -202,11 +202,11 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
         val texture = builder.load(bitmap)
         mObject!!.setTexture(texture)
 
-        var location = GLES20.glGetUniformLocation(mShader.getProgram(),
+        var location = GLES20.glGetUniformLocation(mShader.program,
                 "uPointSize")
         GLES20.glUniform1f(location, mPointSize)
 
-        location = GLES20.glGetUniformLocation(mShader.getProgram(),
+        location = GLES20.glGetUniformLocation(mShader.program,
                 "uPointSizeInTexCoord")
         val texCoordFactorX = mPointSizeInSpace / (mScreenRatio * 2f)
         val texCoordFactorY = mPointSizeInSpace / 2f
@@ -223,7 +223,7 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -297,17 +297,17 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
             }
         }
 
-        var attribIndex = mShader.getPositionAttribIndex()
+        var attribIndex = mShader.positionAttribIndex
         vertexInfo.setBuffer(attribIndex, position, NUM_ELEMENT_OF_POSITION)
         mPosBuffer = vertexInfo.getBuffer(attribIndex) as FloatBuffer
 
-        attribIndex = mShader.getTexCoordAttribIndex()
+        attribIndex = mShader.texCoordAttribIndex
         vertexInfo.setBuffer(attribIndex, texCoord, NUM_ELEMENT_OF_TEXCOORD)
 
         mUserBuffer = GLESUtils.makeFloatBuffer(normalizedDist)
 
-        vertexInfo.setPrimitiveMode(PrimitiveMode.POINTS)
-        vertexInfo.setRenderType(RenderType.DRAW_ARRAYS)
+        vertexInfo.primitiveMode = PrimitiveMode.POINTS
+        vertexInfo.renderType = RenderType.DRAW_ARRAYS
 
         return vertexInfo
     }
@@ -341,7 +341,7 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
             mShader.setTexCoordAttribIndex(attribName)
 
             mDistFromTouchLocation = GLES20.glGetAttribLocation(
-                    mShader.getProgram(), "aNormalizedDistFromTouch")
+                    mShader.program, "aNormalizedDistFromTouch")
         }
 
         return true
@@ -396,17 +396,17 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
     fun touchCancel(x: Float, y: Float) {
     }
 
-    override fun setupVBO(shader: GLESShader?, vertexInfo: GLESVertexInfo?) {
+    override fun setupVBO(shader: GLESShader, vertexInfo: GLESVertexInfo) {
         // TODO Auto-generated method stub
 
     }
 
-    override fun setupVAO(shader: GLESShader?, vertexInfo: GLESVertexInfo?) {
+    override fun setupVAO(shader: GLESShader, vertexInfo: GLESVertexInfo) {
         // TODO Auto-generated method stub
 
     }
 
-    override fun enableVertexAttribute(`object`: GLESObject?) {
+    override fun enableVertexAttribute(obj: GLESObject) {
         var userAttribLocation = -1
 
         if (mVersion == Version.GLES_20) {
@@ -422,7 +422,7 @@ class TexturedPointAdvRenderer(context: Context) : SampleRenderer(context),
         GLES20.glEnableVertexAttribArray(userAttribLocation)
     }
 
-    override fun disableVertexAttribute(`object`: GLESObject?) {
+    override fun disableVertexAttribute(obj: GLESObject) {
         var userAttribLocation = -1
 
         if (mVersion == Version.GLES_20) {

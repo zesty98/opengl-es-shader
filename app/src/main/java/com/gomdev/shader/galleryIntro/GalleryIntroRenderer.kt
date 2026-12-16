@@ -91,14 +91,14 @@ class GalleryIntroRenderer(context: Context) : SampleRenderer(context) {
 
     private val mAnimatorCB: GLESAnimatorCallback = object : GLESAnimatorCallback {
         override fun onAnimation(current: GLESVector3) {
-            val normalizedValue = mInterpolator.getInterpolation(current.getX())
+            val normalizedValue = mInterpolator.getInterpolation(current.x)
 
             run {
                 val shader = mParticleSet.mShader
                 val particles = mParticleSet.mParticles
 
-                val vertexInfo = mIntroObject.getVertexInfo()
-                val position = vertexInfo.getBuffer(shader.getPositionAttribIndex()) as FloatBuffer
+                val vertexInfo = mIntroObject.vertexInfo
+                val position = vertexInfo!!.getBuffer(shader.positionAttribIndex) as FloatBuffer
 
                 var x = 0f
                 var y = 0f
@@ -138,24 +138,24 @@ class GalleryIntroRenderer(context: Context) : SampleRenderer(context) {
             Log.d(TAG, "IntroRenderer()")
         }
 
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         mRoot = mSM.createRootNode("root")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(false)
-        state.setBlendState(true)
-        state.setBlendFuncSeperate(
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = false
+        state.blendState = true
+        state.setBlendFuncSeparate(
             GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA,
             GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA
         )
 
         mIntroObject = mSM.createObject("Intro")
-        mIntroObject.setGLState(state)
+        mIntroObject.glState = state
         mRoot.addChild(mIntroObject)
 
         mAnimator = GLESAnimator(mAnimatorCB)
@@ -190,7 +190,7 @@ class GalleryIntroRenderer(context: Context) : SampleRenderer(context) {
         mRenderer.reset()
 
         val camera = setupCamera(width, height)
-        mIntroObject.setCamera(camera)
+        mIntroObject.camera = camera
 
         val bitmap = BitmapFactory.decodeResource(mContext.resources, R.drawable.intro)
         val imgWidth = bitmap.width.toFloat()
@@ -236,13 +236,13 @@ class GalleryIntroRenderer(context: Context) : SampleRenderer(context) {
         particleSet.mShader.useProgram()
 
         var location = GLES20.glGetUniformLocation(
-            particleSet.mShader.getProgram(),
+            particleSet.mShader.program,
             "uPointSize"
         )
         GLES20.glUniform1f(location, particleSet.mPointSize)
 
         location = GLES20.glGetUniformLocation(
-            particleSet.mShader.getProgram(),
+            particleSet.mShader.program,
             "uPointSizeInTexCoord"
         )
         val texCoordFactorX = particleSet.mPointSize / particleSet.mWidth
@@ -307,11 +307,11 @@ class GalleryIntroRenderer(context: Context) : SampleRenderer(context) {
 
         val vertexInfo = GLESVertexInfo()
 
-        vertexInfo.setBuffer(particleSet.mShader.getPositionAttribIndex(), position, NUM_ELEMENT_OF_POSITION)
-        vertexInfo.setBuffer(particleSet.mShader.getTexCoordAttribIndex(), texCoord, NUM_ELEMENT_OF_TEXCOORD)
+        vertexInfo.setBuffer(particleSet.mShader.positionAttribIndex, position, NUM_ELEMENT_OF_POSITION)
+        vertexInfo.setBuffer(particleSet.mShader.texCoordAttribIndex, texCoord, NUM_ELEMENT_OF_TEXCOORD)
 
-        vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.POINTS)
-        vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ARRAYS)
+        vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.POINTS
+        vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ARRAYS
 
         return vertexInfo
     }
@@ -328,7 +328,7 @@ class GalleryIntroRenderer(context: Context) : SampleRenderer(context) {
         camera.setLookAt(0f, 0f, eyeZ, 0f, 0f, 0f, 0f, 1f, 0f)
         camera.setOrtho(-mWidth * 0.5f, mWidth * 0.5f, -mHeight * 0.5f, mHeight * 0.5f, -1f, 1f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }

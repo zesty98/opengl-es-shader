@@ -59,9 +59,9 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
             Log.d(TAG, "GalleryIconRenderer()")
         }
 
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
@@ -73,13 +73,13 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
                 mBG = mSM.createObject("BG")
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mBG!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mBG!!.glState = state
             }
 
-            mBGNode.addChild(mBG)
+            mBGNode.addChild(mBG!!)
         }
 
         run {
@@ -90,46 +90,46 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
                 mThird = mSM.createObject("Third")
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mThird!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mThird!!.glState = state
 
-                mIconNode.addChild(mThird)
+                mIconNode.addChild(mThird!!)
             }
 
             run {
                 mSecond = mSM.createObject("Second")
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mSecond!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mSecond!!.glState = state
 
-                mIconNode.addChild(mSecond)
+                mIconNode.addChild(mSecond!!)
             }
 
             run {
                 mFirst = mSM.createObject("First")
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mFirst!!.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mFirst!!.glState = state
 
-                mIconNode.addChild(mFirst)
+                mIconNode.addChild(mFirst!!)
             }
 
             run {
                 mMountain = mSM.createObject("Mountain")
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mMountain.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mMountain.glState = state
 
                 mIconNode.addChild(mMountain)
             }
@@ -138,10 +138,10 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
                 mSun = mSM.createObject("Sun")
 
                 val state = GLESGLState()
-                state.setCullFaceState(true)
-                state.setCullFace(GLES20.GL_BACK)
-                state.setDepthState(false)
-                mSun.setGLState(state)
+                state.cullFaceState = true
+                state.cullFace = GLES20.GL_BACK
+                state.depthState = false
+                mSun.glState = state
 
                 mIconNode.addChild(mSun)
             }
@@ -177,7 +177,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
         val camera = setupCamera(width, height)
 
         run {
-            mBG!!.setCamera(camera)
+            mBG!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mBGShader,
                     width.toFloat(), height.toFloat(),
@@ -192,7 +192,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
 
             if (mVersion == Version.GLES_30) {
                 GLES30.glBindTexture(GLES30.GL_TEXTURE_2D,
-                        texture.getTextureID())
+                        texture.textureID)
                 GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
                 GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D,
                         GLES30.GL_TEXTURE_MIN_FILTER,
@@ -207,7 +207,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
         val translate = width * 0.02f
 
         run {
-            mFirst!!.setCamera(camera)
+            mFirst!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     imageWidth, imageHeight,
@@ -215,13 +215,13 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
                     1f, 1f, 1f)
             mFirst!!.setVertexInfo(vertexInfo, true, true)
 
-            val transform = mFirst!!.getTransform()
+            val transform = mFirst!!.transform
             transform.setIdentity()
             transform.setTranslate(0f, 0f, 0f)
         }
 
         run {
-            mSecond!!.setCamera(camera)
+            mSecond!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     imageWidth, imageHeight,
@@ -229,13 +229,13 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
                     0.8f, 0.8f, 0.8f)
             mSecond!!.setVertexInfo(vertexInfo, true, true)
 
-            val transform = mSecond!!.getTransform()
+            val transform = mSecond!!.transform
             transform.setIdentity()
             transform.setTranslate(translate, -translate, 0f)
         }
 
         run {
-            mThird!!.setCamera(camera)
+            mThird!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createPlane(mShader,
                     imageWidth, imageHeight,
@@ -243,7 +243,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
                     0.6f, 0.6f, 0.6f)
             mThird!!.setVertexInfo(vertexInfo, true, true)
 
-            val transform = mThird!!.getTransform()
+            val transform = mThird!!.transform
             transform.setIdentity()
             transform.setTranslate(translate * 2f, -translate * 2f, 0f)
         }
@@ -253,7 +253,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
             val green = 0.4f
             val blue = 0.4f
 
-            mMountain.setCamera(camera)
+            mMountain.camera = camera
 
             val vertexInfo = createMountain(imageWidth, imageHeight,
                     red, green, blue)
@@ -261,7 +261,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
         }
 
         run {
-            mSun.setCamera(camera)
+            mSun.camera = camera
 
             val red = 0.890f
             val green = 0.713f
@@ -288,7 +288,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
 
         camera.setFrustum(fovy, mScreenRatio, eyeZ * 0.001f, eyeZ * 3f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -324,7 +324,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
 
         val vertexInfo = GLESVertexInfo()
 
-        vertexInfo.setBuffer(mShader.getPositionAttribIndex(), vertex, 3)
+        vertexInfo.setBuffer(mShader.positionAttribIndex, vertex, 3)
 
 
 //        float red = 0.321f;
@@ -355,11 +355,11 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
 //                1f, 1f, 1f, 1f,
         )
 
-        vertexInfo.setBuffer(mShader.getColorAttribIndex(), color, 4)
+        vertexInfo.setBuffer(mShader.colorAttribIndex, color, 4)
 
 
-        vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ARRAYS)
-        vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.TRIANGLE_STRIP)
+        vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ARRAYS
+        vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.TRIANGLE_STRIP
 
         return vertexInfo
     }
@@ -388,7 +388,7 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
 
         val vertexInfo = GLESVertexInfo()
 
-        vertexInfo.setBuffer(mShader.getPositionAttribIndex(), positions, 3)
+        vertexInfo.setBuffer(mShader.positionAttribIndex, positions, 3)
 
         val color = FloatArray(numOfVertex * 4)
 
@@ -399,10 +399,10 @@ class GalleryIconRenderer(context: Context) : SampleRenderer(context) {
             color[i * 4 + 3] = alpha
         }
 
-        vertexInfo.setBuffer(mShader.getColorAttribIndex(), color, 4)
+        vertexInfo.setBuffer(mShader.colorAttribIndex, color, 4)
 
-        vertexInfo.setRenderType(GLESVertexInfo.RenderType.DRAW_ARRAYS)
-        vertexInfo.setPrimitiveMode(GLESVertexInfo.PrimitiveMode.TRIANGLE_FAN)
+        vertexInfo.renderType = GLESVertexInfo.RenderType.DRAW_ARRAYS
+        vertexInfo.primitiveMode = GLESVertexInfo.PrimitiveMode.TRIANGLE_FAN
 
         return vertexInfo
     }

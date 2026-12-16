@@ -76,7 +76,7 @@ class SampleHandler(context: Context) : Handler(Looper.getMainLooper()) {
         val textView = (mContext as Activity)
             .findViewById<TextView>(R.id.layout_version)
 
-        val version = GLESContext.getInstance().getVersion()
+        val version = GLESContext.version
         when (version) {
             GLESConfig.Version.GLES_20 -> textView.text = "OpenGL ES 2.0"
             GLESConfig.Version.GLES_30 -> textView.text = "OpenGL ES 3.0"
@@ -91,8 +91,8 @@ class SampleHandler(context: Context) : Handler(Looper.getMainLooper()) {
         val layout = (mContext as Activity)
             .findViewById<LinearLayout>(R.id.layout_info)
 
-        val compileLog = GLESContext.getInstance()
-            .getShaderErrorLog()
+        val compileLog = GLESContext
+            .shaderErrorLog
         if (compileLog != null) {
             view.text = compileLog
             view.visibility = View.VISIBLE

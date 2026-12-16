@@ -67,51 +67,51 @@ class MultiLightingRenderer : SampleRenderer {
     // 생성자 본문이 아래쪽에 선언된 mAnimator·리스너 필드를 쓴다.
     // Java 처럼 필드 초기화가 모두 끝난 뒤 본문이 실행되도록 보조 생성자로 둔다.
     constructor(context: Context) : super(context) {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(true)
-        state.setDepthFunc(GLES20.GL_LEQUAL)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = true
+        state.depthFunc = GLES20.GL_LEQUAL
 
         run {
             mCube = mSM.createObject("Cube")
-            mCube!!.setGLState(state)
-            mCube!!.setListener(mCubeListener)
+            mCube!!.glState = state
+            mCube!!.listener = mCubeListener
 
-            root.addChild(mCube)
+            root.addChild(mCube!!)
         }
 
         run {
             mNode = mSM.createNode("Node")
-            mNode.setListener(mNodeListener)
+            mNode.listener = mNodeListener
 
             root.addChild(mNode)
 
             run {
                 mLight1 = mSM.createObject("Light")
-                mLight1!!.setGLState(state)
-                mLight1!!.setListener(mLightListener)
+                mLight1!!.glState = state
+                mLight1!!.listener = mLightListener
 
-                mNode.addChild(mLight1)
+                mNode.addChild(mLight1!!)
             }
 
             run {
                 mLight2 = mSM.createObject("Light2")
-                mLight2!!.setGLState(state)
-                mLight2!!.setListener(mLight2Listener)
+                mLight2!!.glState = state
+                mLight2!!.listener = mLight2Listener
 
-                mNode.addChild(mLight2)
+                mNode.addChild(mLight2!!)
             }
         }
 
         mAnimator.setDuration(0, 10000)
-        mAnimator.setRepeat(true)
+        mAnimator.isRepeat = true
     }
 
     fun destroy() {
@@ -143,7 +143,7 @@ class MultiLightingRenderer : SampleRenderer {
         val camera = setupCamera(width, height)
 
         run {
-            mCube!!.setCamera(camera)
+            mCube!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createCube(mShader,
                     mScreenRatio * 0.5f, true, false, true)
@@ -151,7 +151,7 @@ class MultiLightingRenderer : SampleRenderer {
         }
 
         run {
-            mLight1!!.setCamera(camera)
+            mLight1!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createSphere(mShader,
                     0.1f, 10, 10,
@@ -161,7 +161,7 @@ class MultiLightingRenderer : SampleRenderer {
         }
 
         run {
-            mLight2!!.setCamera(camera)
+            mLight2!!.camera = camera
 
             val vertexInfo = GLESMeshUtils.createSphere(mShader,
                     0.04f, 10, 10,
@@ -183,7 +183,7 @@ class MultiLightingRenderer : SampleRenderer {
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -197,7 +197,7 @@ class MultiLightingRenderer : SampleRenderer {
         mLight1!!.setShader(mShader)
         mLight2!!.setShader(mShader)
 
-        val program = mShader.getProgram()
+        val program = mShader.program
         mNormalMatrixHandle = GLES20.glGetUniformLocation(program,
                 "uNormalMatrix")
 
@@ -282,18 +282,18 @@ class MultiLightingRenderer : SampleRenderer {
 
                 }
 
-                override fun onAnimation(vector: GLESVector3) {
-                    mDegree = Math.toDegrees(vector.getX().toDouble()).toFloat()
+                override fun onAnimation(current: GLESVector3) {
+                    mDegree = Math.toDegrees(current.x.toDouble()).toFloat()
 
-                    var x = Math.cos(vector.getX().toDouble()).toFloat() * mLight1Radius
-                    var y = Math.sin(vector.getX().toDouble()).toFloat() * mLight1Radius
+                    var x = Math.cos(current.x.toDouble()).toFloat() * mLight1Radius
+                    var y = Math.sin(current.x.toDouble()).toFloat() * mLight1Radius
                     var z = 0f
                     var w = 1f
 
                     mLight1Pos.set(x, y, z, w)
 
-                    x = Math.cos((vector.getX() * 2f).toDouble()).toFloat() * mLight2Radius + x
-                    y = Math.sin((vector.getX() * 2f).toDouble()).toFloat() * mLight2Radius + y
+                    x = Math.cos((current.x * 2f).toDouble()).toFloat() * mLight2Radius + x
+                    y = Math.sin((current.x * 2f).toDouble()).toFloat() * mLight2Radius + y
                     z = 0f
                     w = 1f
 
@@ -303,8 +303,8 @@ class MultiLightingRenderer : SampleRenderer {
 
     private val mCubeListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setRotate(mMoveX * 0.2f, 0f, 1f, 0f)
@@ -312,13 +312,13 @@ class MultiLightingRenderer : SampleRenderer {
 
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getWorldTransform()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.worldTransform
 
-            val camera = `object`.getCamera()
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val camera = obj.camera
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -330,21 +330,21 @@ class MultiLightingRenderer : SampleRenderer {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(mNormalMatrixHandle, 1, false,
                     normalMatrix, 0)
 
             if (mVersion == Version.GLES_20) {
                 val lightPos = floatArrayOf(
-                        mLight1Pos.getX(),
-                        mLight1Pos.getY(),
-                        mLight1Pos.getZ(),
-                        mLight1Pos.getW(),
-                        mLight2Pos.getX(),
-                        mLight2Pos.getY(),
-                        mLight2Pos.getZ(),
-                        mLight2Pos.getW(),
+                        mLight1Pos.x,
+                        mLight1Pos.y,
+                        mLight1Pos.z,
+                        mLight1Pos.w,
+                        mLight2Pos.x,
+                        mLight2Pos.y,
+                        mLight2Pos.z,
+                        mLight2Pos.w,
                 )
                 GLES20.glUniform4fv(mLightPosHandle, 2, lightPos, 0)
 
@@ -360,10 +360,10 @@ class MultiLightingRenderer : SampleRenderer {
                 )
                 GLES20.glUniform1iv(mLightStateHandle, 8, lightState, 0)
             } else {
-                GLES30.glUniform4f(mLightPos1Handle, mLight1Pos.getX(),
-                        mLight1Pos.getY(), mLight1Pos.getZ(), mLight1Pos.getW())
-                GLES30.glUniform4f(mLightPos2Handle, mLight2Pos.getX(),
-                        mLight2Pos.getY(), mLight2Pos.getZ(), mLight2Pos.getW())
+                GLES30.glUniform4f(mLightPos1Handle, mLight1Pos.x,
+                        mLight1Pos.y, mLight1Pos.z, mLight1Pos.w)
+                GLES30.glUniform4f(mLightPos2Handle, mLight2Pos.x,
+                        mLight2Pos.y, mLight2Pos.z, mLight2Pos.w)
 
                 val lightState = intArrayOf(
                         1,
@@ -377,16 +377,16 @@ class MultiLightingRenderer : SampleRenderer {
 
     internal val mLightListener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
+        override fun update(obj: GLESObject) {
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getWorldTransform()
-            val camera = `object`.getCamera()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.worldTransform
+            val camera = obj.camera
 
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -398,21 +398,21 @@ class MultiLightingRenderer : SampleRenderer {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(mNormalMatrixHandle, 1, false,
                     normalMatrix, 0)
 
             if (mVersion == Version.GLES_20) {
                 val lightPos = floatArrayOf(
-                        mLight1Pos.getX(),
-                        mLight1Pos.getY(),
-                        mLight1Pos.getZ(),
-                        mLight1Pos.getW(),
-                        mLight2Pos.getX(),
-                        mLight2Pos.getY(),
-                        mLight2Pos.getZ(),
-                        mLight2Pos.getW(),
+                        mLight1Pos.x,
+                        mLight1Pos.y,
+                        mLight1Pos.z,
+                        mLight1Pos.w,
+                        mLight2Pos.x,
+                        mLight2Pos.y,
+                        mLight2Pos.z,
+                        mLight2Pos.w,
                 )
                 GLES20.glUniform4fv(mLightPosHandle, 2, lightPos, 0)
 
@@ -430,8 +430,8 @@ class MultiLightingRenderer : SampleRenderer {
             } else {
                 // GLES30.glUniform4f(mLightPos1Handle, mLightPos.getX(),
                 // mLightPos.getY(), mLightPos.getZ(), mLightPos.getW());
-                GLES30.glUniform4f(mLightPos2Handle, mLight2Pos.getX(),
-                        mLight2Pos.getY(), mLight2Pos.getZ(), mLight2Pos.getW())
+                GLES30.glUniform4f(mLightPos2Handle, mLight2Pos.x,
+                        mLight2Pos.y, mLight2Pos.z, mLight2Pos.w)
 
                 val lightState = intArrayOf(
                         0,
@@ -444,8 +444,8 @@ class MultiLightingRenderer : SampleRenderer {
 
     internal val mLight2Listener: GLESObjectListener = object : GLESObjectListener {
 
-        override fun update(`object`: GLESObject) {
-            val transform = `object`.getTransform()
+        override fun update(obj: GLESObject) {
+            val transform = obj.transform
 
             transform.setIdentity()
             transform.setPreTranslate(mLight2Radius, 0f, 0f)
@@ -453,13 +453,13 @@ class MultiLightingRenderer : SampleRenderer {
 
         }
 
-        override fun apply(`object`: GLESObject) {
-            val shader = `object`.getShader()
-            val transform = `object`.getWorldTransform()
-            val camera = `object`.getCamera()
+        override fun apply(obj: GLESObject) {
+            val shader = obj.shader
+            val transform = obj.worldTransform
+            val camera = obj.camera
 
-            val vMatrix = camera.getViewMatrix()
-            val mMatrix = transform.getMatrix()
+            val vMatrix = camera!!.viewMatrix
+            val mMatrix = transform.matrix
 
             val vmMatrix = FloatArray(16)
             Matrix.multiplyMM(vmMatrix, 0, vMatrix, 0, mMatrix, 0)
@@ -471,21 +471,21 @@ class MultiLightingRenderer : SampleRenderer {
                 normalMatrix[i * 3 + 2] = vmMatrix[i * 4 + 2]
             }
 
-            shader.useProgram()
+            shader!!.useProgram()
 
             GLES20.glUniformMatrix3fv(mNormalMatrixHandle, 1, false,
                     normalMatrix, 0)
 
             if (mVersion == Version.GLES_20) {
                 val lightPos = floatArrayOf(
-                        mLight1Pos.getX(),
-                        mLight1Pos.getY(),
-                        mLight1Pos.getZ(),
-                        mLight1Pos.getW(),
-                        mLight2Pos.getX(),
-                        mLight2Pos.getY(),
-                        mLight2Pos.getZ(),
-                        mLight2Pos.getW()
+                        mLight1Pos.x,
+                        mLight1Pos.y,
+                        mLight1Pos.z,
+                        mLight1Pos.w,
+                        mLight2Pos.x,
+                        mLight2Pos.y,
+                        mLight2Pos.z,
+                        mLight2Pos.w
                 )
                 GLES20.glUniform4fv(mLightPosHandle, 2, lightPos, 0)
 
@@ -502,8 +502,8 @@ class MultiLightingRenderer : SampleRenderer {
 
                 GLES20.glUniform1iv(mLightStateHandle, 8, lightState, 0)
             } else {
-                GLES30.glUniform4f(mLightPos1Handle, mLight1Pos.getX(),
-                        mLight1Pos.getY(), mLight1Pos.getZ(), mLight1Pos.getW())
+                GLES30.glUniform4f(mLightPos1Handle, mLight1Pos.x,
+                        mLight1Pos.y, mLight1Pos.z, mLight1Pos.w)
                 // GLES30.glUniform4f(mLightPos2Handle, mLight2Pos.getX(),
                 // mLight2Pos.getY(), mLight2Pos.getZ(), mLight2Pos.getW());
 
@@ -519,7 +519,7 @@ class MultiLightingRenderer : SampleRenderer {
     private val mNodeListener = object : GLESNodeListener {
 
         override fun update(node: GLESNode) {
-            val transform = node.getTransform()
+            val transform = node.transform
 
             transform.setIdentity()
             transform.setRotate(mDegree, 0f, 0f, 1f)

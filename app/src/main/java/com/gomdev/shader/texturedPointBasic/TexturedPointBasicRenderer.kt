@@ -54,30 +54,30 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
     private var mPrevTick = 0L
 
     init {
-        mVersion = GLESContext.getInstance().getVersion()
+        mVersion = GLESContext.version
 
-        mRenderer = GLESRenderer.createRenderer()
+        mRenderer = GLESRenderer.createRenderer()!!
         mSM = GLESSceneManager.createSceneManager()
         val root = mSM.createRootNode("Root")
 
         mObject = mSM.createObject("BasicObject")
 
         val state = GLESGLState()
-        state.setCullFaceState(true)
-        state.setCullFace(GLES20.GL_BACK)
-        state.setDepthState(false)
+        state.cullFaceState = true
+        state.cullFace = GLES20.GL_BACK
+        state.depthState = false
         // state.setDepthFunc(GLES20.GL_LEQUAL);
-        state.setBlendState(true)
-        state.setBlendFuncSeperate(
+        state.blendState = true
+        state.setBlendFuncSeparate(
                 GLES20.GL_ONE,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA,
                 GLES20.GL_ONE,
                 GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        mObject!!.setGLState(state)
+        mObject!!.glState = state
 
-        root.addChild(mObject)
+        root.addChild(mObject!!)
 
-        mRenderer.setListener(this)
+        mRenderer.listener = this
     }
 
     fun destroy() {
@@ -112,27 +112,27 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
         val size = mParticles.size
         for (i in 0 until size) {
             val particle = mParticles[i]
-            val velocity = particle.getVelocity()
+            val velocity = particle.velocity
 
-            x = particle.mX + normalizedElapsedTime * velocity.getX()
+            x = particle.x + normalizedElapsedTime * velocity.x
             if (x > mScreenRatio) {
                 x -= mScreenRatio * 2f
             } else if (x < -mScreenRatio) {
                 x += mScreenRatio * 2f
             }
-            particle.mX = x
+            particle.x = x
 
-            y = particle.mY - normalizedElapsedTime * velocity.getY()
+            y = particle.y - normalizedElapsedTime * velocity.y
             if (y < -1f) {
                 y += 2f
             }
-            particle.mY = y
+            particle.y = y
 
             mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 0, x)
             mPosBuffer.put(i * NUM_ELEMENT_OF_POSITION + 1, y)
         }
         mPosBuffer.position(0)
-        mVertexInfo.setBuffer(mShader.getPositionAttribIndex(), mPosBuffer)
+        mVertexInfo.setBuffer(mShader.positionAttribIndex, mPosBuffer)
 
         mView.requestRender()
     }
@@ -144,7 +144,7 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
 
         val camera = setupCamera(width, height)
 
-        mObject!!.setCamera(camera)
+        mObject!!.camera = camera
 
         mVertexInfo = createParticles(width.toFloat(), height.toFloat())
         mObject!!.setVertexInfo(mVertexInfo, false, false)
@@ -169,7 +169,7 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
 
         camera.setFrustum(fovy, mScreenRatio, 1f, 400f)
 
-        camera.setViewport(GLESRect(0, 0, width, height))
+        camera.viewport = GLESRect(0, 0, width, height)
 
         return camera
     }
@@ -210,14 +210,14 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
             size[i * NUM_ELEMENT_OF_SIZE] = basePointSize +
                     mRandom.nextFloat() * basePointSize * 2f
         }
-        val positionIndex = mShader.getPositionAttribIndex()
+        val positionIndex = mShader.positionAttribIndex
         vertexInfo.setBuffer(positionIndex, position, NUM_ELEMENT_OF_POSITION)
         mPosBuffer = vertexInfo.getBuffer(positionIndex) as FloatBuffer
 
         mSizeBuffer = GLESUtils.makeFloatBuffer(size)
 
-        vertexInfo.setPrimitiveMode(PrimitiveMode.POINTS)
-        vertexInfo.setRenderType(RenderType.DRAW_ARRAYS)
+        vertexInfo.primitiveMode = PrimitiveMode.POINTS
+        vertexInfo.renderType = RenderType.DRAW_ARRAYS
 
         return vertexInfo
     }
@@ -247,7 +247,7 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
             val attribName = GLESShaderConstant.ATTRIB_POSITION
             mShader.setPositionAttribIndex(attribName)
 
-            mSizeLocation = GLES20.glGetAttribLocation(mShader.getProgram(),
+            mSizeLocation = GLES20.glGetAttribLocation(mShader.program,
                     "aSize")
         }
 
@@ -281,7 +281,7 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
 
     }
 
-    override fun enableVertexAttribute(`object`: GLESObject) {
+    override fun enableVertexAttribute(obj: GLESObject) {
         var userAttribLocation = -1
 
         if (mVersion == Version.GLES_20) {
@@ -297,7 +297,7 @@ class TexturedPointBasicRenderer(context: Context) : SampleRenderer(context),
         GLES20.glEnableVertexAttribArray(userAttribLocation)
     }
 
-    override fun disableVertexAttribute(`object`: GLESObject) {
+    override fun disableVertexAttribute(obj: GLESObject) {
         var userAttribLocation = -1
 
         if (mVersion == Version.GLES_20) {
